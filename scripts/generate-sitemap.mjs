@@ -5,12 +5,9 @@ const sitemapPath = new URL("../public/sitemap.xml", import.meta.url);
 const previous = await readFile(sitemapPath, "utf8");
 const previousDates = new Map([...previous.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(([,url,date]) => [url,date]));
 const updatedRoutes = new Set([
-  "/", "/instalacion-simuladores-golf", "/proyectos", "/sobre-aqui-golf",
-  "/proyectos/simulador-golf-ecija", "/proyectos/simulador-golf-jerez",
-  "/proyectos/simulador-golf-ubrique",
-  "/proyectos/simulador-golf-villafranca-de-los-barros",
+  "/", "/instalacion-simuladores-golf",
 ]);
-const updatedDate = "2026-10-26";
+const updatedDate = "2026-11-12";
 const alternates = [
   ["es", "https://aquigolf.es/signature"],
   ["en", "https://aquigolf.es/en/signature"],

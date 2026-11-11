@@ -1805,7 +1805,9 @@ function HeroVideo() {
         aria-label="Reproducir vídeo de una instalación de simulador de golf"
       >
         <img
-          src="/video_promocion3-poster.webp"
+          src="/video_promocion3-poster-20261112.webp"
+          srcSet="/video_promocion3-poster-20261112-406.webp 406w, /video_promocion3-poster-20261112.webp 812w"
+          sizes="(max-width: 467px) calc(100vw - 84px), 384px"
           width="406"
           height="720"
           alt="Vista previa de una instalación de simulador de golf realizada por Aquí Golf"
@@ -1836,7 +1838,7 @@ function HeroVideo() {
       loop
       playsInline
       preload="metadata"
-      poster="/video_promocion3-poster.webp"
+      poster="/video_promocion3-poster-20261112.webp"
       width="406"
       height="720"
       aria-label="Vídeo promocional de una instalación de simulador de golf"

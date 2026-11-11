@@ -757,7 +757,7 @@ export default function GolfSimulatorLanding() {
     loop
     playsInline
     preload="none"
-    poster="/video_promocion3-poster.webp"
+    poster="/video_promocion3-poster-20261112.webp"
     width="406"
     height="720"
   >
