@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
 import { captureAttribution, readStoredAttribution, toLeadAttribution, attributionEventData,
-  observeAttributionConsent, ATTRIBUTION_STORAGE_KEY } from '../src/lib/attribution.js';
+  observeAttributionConsent, ATTRIBUTION_STORAGE_KEY, buildWhatsAppUrl, prepareWhatsAppLink } from '../src/lib/attribution.js';
+import { AB_MEASURED_KEY, saveMeasuredAbAssignment } from '../src/lib/ab-consent.js';
+import { AB_EXPERIMENT_NAME, serializeAbAssignment } from '../src/lib/ab-assignment.js';
 import { enhancedConversionData } from '../src/lib/consent.js';
 
 after(() => { delete globalThis.window; delete globalThis.document; });
@@ -63,4 +65,41 @@ test('CMP ausente, aceptación parcial, retirada y envío con estado React antig
   assert.doesNotThrow(() => captureAttribution());
   assert.equal(captureAttribution().expiresAt, '');
   stop(); assert.equal(listeners.size, 0);
+});
+
+test('WhatsApp refreshes the measured assignment across pages and omits it after withdrawal', () => {
+  const storage = new Map();
+  let analytics = true;
+  globalThis.window = {
+    location: { href: 'https://aquigolf.es/estudio-simulador-golf', hostname: 'aquigolf.es' },
+    getCkyConsent: () => ({ isUserActionCompleted: true, categories: { analytics, advertisement: false } }),
+    localStorage: {
+      getItem: key => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key),
+    },
+  };
+  globalThis.document = { referrer: '' };
+  const options = { phone: '34600111222', message: 'Consulta', pagePath: '/estudio-simulador-golf' };
+  const text = href => new URL(href).searchParams.get('text');
+  const target = { href: buildWhatsAppUrl(options) };
+  assert.doesNotMatch(text(prepareWhatsAppLink({ currentTarget: target }, options).href), /Referencia A\/B:/);
+
+  const assignment = {
+    experimentName: AB_EXPERIMENT_NAME,
+    variant: 'control',
+    assignedAt: Date.now(),
+    assignmentId: '123e4567-e89b-42d3-a456-426614174000',
+  };
+  saveMeasuredAbAssignment(assignment);
+  assert.doesNotMatch(text(buildWhatsAppUrl(options)), /Referencia A\/B:/);
+  const refreshed = prepareWhatsAppLink({ currentTarget: target }, options);
+  assert.equal(target.href, refreshed.href);
+  assert.ok(text(target.href).includes('Página: /estudio-simulador-golf'));
+  assert.ok(text(target.href).endsWith(`Referencia A/B: ${serializeAbAssignment(assignment)}`));
+
+  analytics = false;
+  prepareWhatsAppLink({ currentTarget: target }, options);
+  assert.doesNotMatch(text(target.href), /Referencia A\/B:/);
+  assert.equal(storage.has(AB_MEASURED_KEY), false);
 });

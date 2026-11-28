@@ -2,9 +2,9 @@ import { isGardenBudgetValid, GARDEN_BUDGET_NOTICE } from "../shared/garden-budg
 import { normaliseMeasurementConsent } from "../shared/measurement-consent.js";
 import { getSpaceMeasurementsError, normaliseSpaceMeasurements } from "../shared/space-measurements.js";
 import { toCrmSource } from "./_lib/crm-source.js";
-import { prependSpaceMeasurementsToCrmNotes } from "./_lib/space-measurements-message.js";
 import {
   getAttributionSummaryRows,
+  getCrmLeadAttributionFields,
   sanitizeLeadAttribution,
 } from "./_lib/lead-attribution.js";
 
@@ -267,8 +267,7 @@ export default async function handler(request, response) {
             depth: data.depth,
             dimensionsUnknown: data.dimensionsUnknown,
             sourceDeclared: toCrmSource(data.sourceDeclared),
-            message: prependSpaceMeasurementsToCrmNotes(data.dimensions, notes),
-            attribution: data.attribution,
+            ...getCrmLeadAttributionFields(data.attribution, data.dimensions, notes),
           }),
         });
 

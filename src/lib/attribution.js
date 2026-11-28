@@ -8,6 +8,9 @@ import { canMeasureAb } from "./ab-consent.js";
  */
 
 import { getMeasurementConsent } from "./consent.js";
+import { appendCalendlyAssignment } from "./calendly-attribution.js";
+import { serializeAbAssignment } from "./ab-assignment.js";
+import { getMeasuredAbAssignment } from "./ab-experiment.js";
 
 export const ATTRIBUTION_STORAGE_KEY = "golf_en_casa_attribution_v1";
 export const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -474,6 +477,7 @@ export const toLeadAttribution = (
   const clickIds = Object.fromEntries(
     CLICK_ID_FIELDS.map((field) => [field, touch[field] || otherTouch[field] || ""]),
   );
+  const abAssignment = getMeasuredAbAssignment();
 
   return {
     version: ATTRIBUTION_SCHEMA_VERSION,
@@ -494,6 +498,7 @@ export const toLeadAttribution = (
     capturedAt: touch.capturedAt,
     firstTouch,
     lastTouch,
+    ...(abAssignment ? { abAssignment } : {}),
   };
 };
 
@@ -727,7 +732,7 @@ export const appendAttributionToUrl = (
     }
 
     if (!hasAcquisitionSignal(touch)) {
-      return urlChanged ? url.toString() : baseUrl;
+      return appendCalendlyAssignment(url) || urlChanged ? url.toString() : baseUrl;
     }
 
     if (includeClickIds) {
@@ -744,6 +749,7 @@ export const appendAttributionToUrl = (
       }
     });
 
+    appendCalendlyAssignment(url);
     return url.toString();
   } catch {
     return baseUrl;
@@ -863,6 +869,7 @@ export const buildWhatsAppUrl = ({
   pagePath = "",
   button = "",
   locale = "es",
+  includeAbReference = false,
 } = {}) => {
   const digits = String(phone || "").replace(/\D/g, "");
   const tracking = getWhatsAppTrackingLines(attribution, {
@@ -871,7 +878,15 @@ export const buildWhatsAppUrl = ({
     button,
     locale,
   });
-  const text = [cleanText(message, 4000), "---", ...tracking].filter(Boolean).join("\n");
+  const abReference = includeAbReference
+    ? serializeAbAssignment(getMeasuredAbAssignment())
+    : null;
+  const text = [
+    cleanText(message, 4000),
+    "---",
+    ...tracking,
+    abReference && `Referencia A/B: ${abReference}`,
+  ].filter(Boolean).join("\n");
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 };
@@ -881,7 +896,7 @@ export const prepareWhatsAppLink = (event, options = {}) => {
   const attribution = isBrowserEnvironment()
     ? captureAttribution()
     : options.attribution || createEmptyAttribution();
-  const href = buildWhatsAppUrl({ ...options, attribution });
+  const href = buildWhatsAppUrl({ ...options, attribution, includeAbReference: true });
   const target = event?.currentTarget;
 
   if (target) {

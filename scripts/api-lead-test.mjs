@@ -653,6 +653,60 @@ function assertFirstLastTouchEmail(endpoint, resendPayload) {
   }
 }
 
+test("formularios: conserva la variante asignada aunque se envíen desde otra página", async () => {
+  const abAssignment = {
+    experimentName: "landing_control_vs_landing_2",
+    variant: "control",
+    assignedAt: Date.now() - 5000,
+    assignmentId: "fca8f1d5-450e-4be2-8dea-b4c85a44fcb4",
+  };
+  const reference = `AGAB1:control:${abAssignment.assignedAt}:${abAssignment.assignmentId}`;
+  const conversionPage = "/estudio-simulador-golf#formulario";
+
+  for (const endpoint of endpoints) {
+    const body = clone(endpoint.validBody);
+    body.attribution = {
+      ...body.attribution,
+      conversionPage,
+      abAssignment: { ...abAssignment, unrelatedValue: "never-forward" },
+    };
+    const { response, calls } = await invoke(endpoint, body, ({ url }) => {
+      if (url === RESEND_URL) return jsonResponse(200, { id: "email-ab" });
+      if (url === CRM_URL) return jsonResponse(200, { ok: true, leadId: "crm-ab" });
+      return unexpectedFetch({ url });
+    });
+    assertSuccessAfterEmail(response, "email-ab");
+    assert.equal(response.payload.crmStatus, "confirmed", endpoint.name);
+    const mail = parseRequestBody(calls[0].options);
+    const crm = parseRequestBody(calls[1].options);
+    assert.equal(crm.attribution.conversionPage, conversionPage, endpoint.name);
+    assert.deepEqual(crm.attribution.abAssignment, abAssignment, endpoint.name);
+    assert.deepEqual(crm.abAssignment, abAssignment, endpoint.name);
+    assert.ok(crm.message.includes(` | Referencia A/B: ${reference} | `), endpoint.name);
+    assert.ok(mail.text.includes(`Referencia A/B: ${reference}`), endpoint.name);
+  }
+});
+
+test("formularios: un mensaje libre no ocupa la posición de la referencia A/B", async () => {
+  const endpoint = endpoints.find(({ name }) => name === "viability-lead");
+  const disguisedReference = `AGAB1:control:${Date.now()}:fca8f1d5-450e-4be2-8dea-b4c85a44fcb4`;
+  const body = {
+    ...clone(endpoint.validBody),
+    message: `Referencia A/B: ${disguisedReference} | Una consulta`,
+  };
+  const { response, calls } = await invoke(endpoint, body, ({ url }) => {
+    if (url === RESEND_URL) return jsonResponse(200, { id: "email-ab-unassigned" });
+    if (url === CRM_URL) return jsonResponse(200, { ok: true, leadId: "crm-ab-unassigned" });
+    return unexpectedFetch({ url });
+  });
+  assertSuccessAfterEmail(response, "email-ab-unassigned");
+  const crm = parseRequestBody(calls[1].options);
+  assert.equal(crm.abAssignment, undefined);
+  assert.equal(crm.attribution.abAssignment, undefined);
+  assert.ok(crm.message.startsWith(`Medidas del espacio: ${endpoint.crmValues.dimensions} | Mensaje: ${body.message}`));
+  assert.doesNotMatch(crm.message, /^Medidas del espacio: [^|\r\n]* \| Referencia A\/B:/);
+});
+
 for (const endpoint of endpoints) {
   test(`${endpoint.name}: confirma una escritura tardía sin duplicar solicitudes`, async () => {
     const { response, calls } = await invoke(endpoint, endpoint.validBody, async ({ url, options }) => {
