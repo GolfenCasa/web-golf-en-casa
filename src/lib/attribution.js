@@ -20,6 +20,8 @@ const SITE_ORIGIN = "https://aquigolf.es";
 const LEGACY_ATTRIBUTION_STORAGE_KEYS = ["golf_en_casa_signature_attribution_v1"];
 const GOOGLE_CLICK_IDS = ["gclid", "gbraid", "wbraid"];
 const CLICK_ID_FIELDS = [...GOOGLE_CLICK_IDS, "fbclid", "msclkid"];
+const META_AD_ID_PARAM = "meta_ad_id";
+const ADVERTISING_URL_PARAMS = [...CLICK_ID_FIELDS, META_AD_ID_PARAM];
 const UTM_FIELDS = [
   ["utm_source", "source"],
   ["utm_medium", "medium"],
@@ -64,6 +66,11 @@ export const EMPTY_ATTRIBUTION = Object.freeze({
 
 const cleanText = (value, maxLength = 500) =>
   typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+
+const normaliseMetaAdId = (value) => {
+  const id = typeof value === "string" ? value.trim() : "";
+  return /^[1-9][0-9]{0,31}$/.test(id) ? id : "";
+};
 
 const normaliseHostname = (value) =>
   cleanText(value, 255)
@@ -267,12 +274,14 @@ export const detectAttributionTouch = ({
   const hostname = currentHostname || parsedUrl.hostname;
   const externalReferrer = sanitiseAiReferrer(getExternalReferrer(referrer, hostname));
   const params = parsedUrl.searchParams;
+  const metaAdId = normaliseMetaAdId(params.get(META_AD_ID_PARAM));
   const touch = {
     source: readSearchParam(params, "utm_source", 120),
     medium: readSearchParam(params, "utm_medium", 120),
     campaign: readSearchParam(params, "utm_campaign", 200),
     content: readSearchParam(params, "utm_content", 200),
     term: readSearchParam(params, "utm_term", 300),
+    ...(metaAdId ? { metaAdId } : {}),
     gclid: readSearchParam(params, "gclid"),
     fbclid: readSearchParam(params, "fbclid"),
     gbraid: readSearchParam(params, "gbraid"),
@@ -288,7 +297,7 @@ export const detectAttributionTouch = ({
   if (hasGoogleClickId) {
     touch.source ||= "google";
     touch.medium ||= "cpc";
-  } else if (touch.fbclid) {
+  } else if (touch.fbclid || touch.metaAdId) {
     touch.source ||= "meta";
     touch.medium ||= "paid_social";
   } else if (touch.msclkid) {
@@ -311,6 +320,7 @@ export const detectAttributionTouch = ({
 const normaliseTouch = (value, { capturedAt = "" } = {}) => {
   const input = value && typeof value === "object" ? value : {};
   const source = cleanText(input.source, 120) || "direct";
+  const metaAdId = normaliseMetaAdId(input.metaAdId);
 
   const touch = {
     source,
@@ -318,6 +328,7 @@ const normaliseTouch = (value, { capturedAt = "" } = {}) => {
     campaign: cleanText(input.campaign, 200),
     content: cleanText(input.content, 200),
     term: cleanText(input.term, 300),
+    ...(metaAdId ? { metaAdId } : {}),
     gclid: cleanText(input.gclid),
     fbclid: cleanText(input.fbclid),
     gbraid: cleanText(input.gbraid),
@@ -335,6 +346,7 @@ export const hasAcquisitionSignal = (attribution) => {
 
   return Boolean(
     CLICK_ID_FIELDS.some((field) => touch[field]) ||
+      touch.metaAdId ||
       touch.campaign ||
       touch.content ||
       touch.term ||
@@ -347,6 +359,7 @@ export const hasAcquisitionSignal = (attribution) => {
 const hasTaggedAcquisitionSignal = (touch) => {
   if (
     CLICK_ID_FIELDS.some((field) => touch[field]) ||
+    touch.metaAdId ||
     touch.campaign ||
     touch.content ||
     touch.term
@@ -522,7 +535,7 @@ const applyConsentToAttribution = (attribution) => {
     if (!value) return value;
     try {
       const parsed = new URL(value, SITE_ORIGIN);
-      CLICK_ID_FIELDS.forEach((field) => parsed.searchParams.delete(field));
+      ADVERTISING_URL_PARAMS.forEach((field) => parsed.searchParams.delete(field));
       return value.startsWith('/') ? `${parsed.pathname}${parsed.search}` : parsed.toString();
     } catch { return ''; }
   };
@@ -531,6 +544,8 @@ const applyConsentToAttribution = (attribution) => {
     ...Object.fromEntries(CLICK_ID_FIELDS.map(field => [field, ''])),
     landingPage: scrubUrl(touch.landingPage),
     referrer: scrubUrl(touch.referrer),
+    // Omit the identifier from stored analytics-only attribution entirely.
+    ...(touch.metaAdId ? { metaAdId: undefined } : {}),
   });
   if (isEnvelope(attribution)) return {
     ...attribution,
@@ -831,11 +846,13 @@ export const getWhatsAppTrackingLines = (
   const touch = getAttributionTouch(attribution, model);
   const landingPath = sanitisePathForWhatsApp(touch.landingPage, "/");
   const conversionPath = sanitisePathForWhatsApp(pagePath || landingPath, landingPath);
+  const source = classifyTrafficSource(touch, "last", locale);
   const labels =
     locale === "en"
       ? {
           source: "Source",
           campaign: "Campaign",
+          metaAdId: "Meta ad ID",
           term: "Search",
           landing: "Landing",
           page: "Page",
@@ -844,6 +861,7 @@ export const getWhatsAppTrackingLines = (
       : {
           source: "Origen",
           campaign: "Campaña",
+          metaAdId: "ID de anuncio Meta",
           term: "Búsqueda",
           landing: "Landing",
           page: "Página",
@@ -852,8 +870,9 @@ export const getWhatsAppTrackingLines = (
 
   return [
     `Ref: ${getWhatsAppReference(touch)}`,
-    `${labels.source}: ${classifyTrafficSource(touch, "last", locale)}`,
+    `${labels.source}: ${source}`,
     touch.campaign ? `${labels.campaign}: ${touch.campaign}` : "",
+    source === "Meta Ads" && touch.metaAdId ? `${labels.metaAdId}: ${touch.metaAdId}` : "",
     touch.term ? `${labels.term}: ${touch.term}` : "",
     `${labels.landing}: ${landingPath}`,
     `${labels.page}: ${conversionPath}`,
