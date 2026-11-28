@@ -10,6 +10,7 @@ import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
 import { scheduleAbExposure } from "../lib/ab-experiment.js";
 import { enhancedConversionData } from "../lib/consent.js";
+import { normalizeSpanishLeadPhone } from "../lib/lead-phone.js";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -311,6 +312,7 @@ export default function LandingSimuladoresGolfAds2() {
     setSubmitError("");
 
     const conversionPage = getCurrentPage();
+    const phone = normalizeSpanishLeadPhone(form.phone);
 
     try {
       const response = await fetch("/api/viability-lead", {
@@ -319,6 +321,7 @@ export default function LandingSimuladoresGolfAds2() {
         body: JSON.stringify({
           measurementConsent,
           ...form,
+          phone,
           privacyConsent: form.privacyConsent === true,
           companyWebsite:
             event.currentTarget.elements.companyWebsite?.value || "",
@@ -345,7 +348,7 @@ export default function LandingSimuladoresGolfAds2() {
         crm_synced: Boolean(result.crmSynced),
         user_data: enhancedConversionData({
           email_address: form.email.trim().toLowerCase(),
-          phone_number: form.phone.trim(),
+          phone_number: phone,
         }, measurementConsent),
       });
 
