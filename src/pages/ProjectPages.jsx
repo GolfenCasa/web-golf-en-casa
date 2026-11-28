@@ -1,4 +1,6 @@
 import { ArrowRight, MapPin, ShieldCheck, Wrench } from "lucide-react";
+import BeforeAfterSlider from "../components/BeforeAfterSlider.jsx";
+import { toledoProjectPreview } from "../data/toledoProjectPreview.js";
 import { ubriqueProjectPhotos, projectCardImageSizes, projectDetailImageSizes } from "../data/ubriqueProjectPhotos.js";
 import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
 import {
@@ -11,6 +13,35 @@ import {
 } from "../components/SeoLandingShell.jsx";
 
 const projects = {
+  toledo: {
+    ...toledoProjectPreview,
+    title: "Simulador de golf a medida en Toledo | Aquí Golf",
+    h1: toledoProjectPreview.title,
+    summary: toledoProjectPreview.description,
+    showComparison: true,
+    reviewed: "2026-11-28",
+    reviewedLabel: "28 de noviembre de 2026",
+    facts: [
+      ["Ubicación", "Toledo"],
+      ["Proyección", "Full HD"],
+      ["Control de juego", "Pantalla táctil frente al jugador"],
+      ["Superficie", "Putting green en todo el simulador"],
+    ],
+    decisions: [
+      ["Proyector Full HD", "Proyector de alta gama diseñado específicamente para simuladores de golf."],
+      ["Pantalla táctil frente al jugador", "Deja los controles al alcance del jugador para manejar el simulador cómodamente desde la zona de juego."],
+      ["Recinto a medida", "El recinto se diseñó para encajar en el espacio disponible, con paneles acolchados y tapizados elegidos por el cliente."],
+      ["Putting green", "Toda la superficie del simulador sirve también como putting green para practicar el putt."],
+    ],
+    scope: [
+      "Diseño del recinto según la geometría del espacio",
+      "Integración del proyector Full HD y de la pantalla táctil",
+      "Instalación de paneles acolchados con el tapizado elegido por el cliente",
+      "Preparación de toda la superficie del simulador para practicar el putt",
+    ],
+    challenge: "Integrar la pantalla de impacto, las protecciones y la zona de juego en el espacio disponible, con el control del simulador al alcance del jugador.",
+    solution: "El recinto se ajustó a la estancia y se revistió con paneles acolchados. La pantalla táctil quedó frente al jugador y la superficie de juego se preparó para practicar el putt en todo el simulador.",
+  },
   villafranca: {
     path: "/proyectos/simulador-golf-villafranca-de-los-barros",
     title: "Simulador de golf en Villafranca de los Barros | Aquí Golf",
@@ -20,7 +51,7 @@ const projects = {
     after: villafrancaProjectPhotos[0].src,
     afterSrcSet: villafrancaProjectPhotos[0].srcSet,
     afterAlt: villafrancaProjectPhotos[0].alt,
-    highlight: "Nuevo proyecto · A medida · 4K",
+    highlight: "A medida · 4K",
     summary: "Una instalación hecha a medida que combina tecnología 4K, revestimiento de listones, protecciones acolchadas y un mueble integrado para el equipo. Diseño, acabados y configuración personalizados para crear un espacio de golf propio.",
     facts: [["Ubicación", "Villafranca de los Barros, Badajoz"], ["Diseño", "Hecho a medida y personalizado"], ["Tecnología", "4K"], ["Estado", "Instalación terminada"]],
     gallery: villafrancaProjectPhotos,
@@ -143,9 +174,9 @@ export function ProjectsPage() {
     <main className="min-h-screen bg-zinc-950 text-white">
       <SeoHead
         title="Proyectos de simuladores de golf realizados | Aquí Golf"
-        description="Proyectos de simuladores de golf a medida de Aquí Golf en Villafranca de los Barros, Ubrique, Écija y Jerez. Fotografías y alcance de cada instalación."
+        description="Proyectos de simuladores de golf a medida de Aquí Golf en Toledo, Villafranca de los Barros, Ubrique, Écija y Jerez. Fotografías y alcance de cada instalación."
         path="/proyectos"
-        image={projects.villafranca.after}
+        image={projects.toledo.after}
         pageType="CollectionPage"
         breadcrumbs={[{ label: "Proyectos" }]}
       />
@@ -156,7 +187,7 @@ export function ProjectsPage() {
           <Breadcrumbs items={[{ label: "Proyectos" }]} />
           <p className="mt-10 text-sm font-black uppercase tracking-[0.2em] text-emerald-300">Casos reales</p>
           <h1 className="mt-4 max-w-5xl text-4xl font-black tracking-tight sm:text-6xl">Proyectos de simuladores de golf a medida en España</h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-zinc-300">Conoce cuatro instalaciones de Aquí Golf en Villafranca de los Barros, Ubrique, Écija y Jerez. Nuestro nuevo proyecto en Badajoz combina diseño a medida, personalización y tecnología 4K. Cada ficha muestra las fotografías y el alcance del trabajo realizado.</p>
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-zinc-300">Conoce cinco instalaciones de Aquí Golf en Toledo, Villafranca de los Barros, Ubrique, Écija y Jerez. En Toledo, la pantalla táctil queda frente al jugador y toda la superficie del simulador sirve también como putting green. Cada ficha muestra las fotografías y el alcance del trabajo realizado.</p>
         </div>
       </section>
 
@@ -192,6 +223,7 @@ export function ProjectsPage() {
   );
 }
 
+export function ProjectToledoPage() { return <ProjectDetail project={projects.toledo} />; }
 export function ProjectEcijaPage() { return <ProjectDetail project={projects.ecija} />; }
 export function ProjectJerezPage() { return <ProjectDetail project={projects.jerez} />; }
 export function ProjectUbriquePage() { return <ProjectDetail project={projects.ubrique} />; }
@@ -248,12 +280,30 @@ function ProjectDetail({ project }) {
             {facts.map(([label, value]) => <div key={label} className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5"><dt className="text-sm font-bold text-emerald-800">{label}</dt><dd className="mt-2 font-semibold leading-7">{value}</dd></div>)}
           </dl>
         </div>
-        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-16 md:grid-cols-2 lg:px-8 lg:py-24">
-          {gallery.map(({ src, srcSet, alt, caption, width = 1200, height = 900, fit }) => <figure key={src}>
-            <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar fotografía: ${alt}`}><img src={src} srcSet={srcSet} sizes={srcSet ? projectDetailImageSizes : undefined} alt={alt} width={width} height={height} loading="lazy" decoding="async" className={`w-full rounded-[2rem] ${fit === "contain" ? "h-auto" : "aspect-[4/3] object-cover"}`} /></a>
-            <figcaption className="mt-3 text-sm text-zinc-600">{caption}</figcaption>
-          </figure>)}
-        </div>
+        {project.showComparison ? (
+          <div id="antes-y-despues" className="mx-auto max-w-5xl px-6 py-16 lg:px-8 lg:py-24">
+            <h2 className="text-3xl font-black">Antes y después de la instalación</h2>
+            <p className="mt-3 leading-7 text-zinc-600">Desliza la barra para comparar el espacio antes de la instalación con el simulador terminado.</p>
+            <div className="mt-6 overflow-hidden rounded-[2rem]">
+              <BeforeAfterSlider
+                before={project.before}
+                after={project.after}
+                beforeSrcSet={project.beforeSrcSet}
+                afterSrcSet={project.afterSrcSet}
+                beforeAlt={project.beforeAlt}
+                afterAlt={project.afterAlt}
+                sizes="(min-width: 1024px) 960px, calc(100vw - 48px)"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="mx-auto grid max-w-7xl gap-6 px-6 py-16 md:grid-cols-2 lg:px-8 lg:py-24">
+            {gallery.map(({ src, srcSet, alt, caption, width = 1200, height = 900, fit }) => <figure key={src}>
+              <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar fotografía: ${alt}`}><img src={src} srcSet={srcSet} sizes={srcSet ? projectDetailImageSizes : undefined} alt={alt} width={width} height={height} loading="lazy" decoding="async" className={`w-full rounded-[2rem] ${fit === "contain" ? "h-auto" : "aspect-[4/3] object-cover"}`} /></a>
+              <figcaption className="mt-3 text-sm text-zinc-600">{caption}</figcaption>
+            </figure>)}
+          </div>
+        )}
       </section>
 
       <section className="bg-zinc-100 text-zinc-950">

@@ -28,6 +28,7 @@ const ConsultingPage = lazy(() => import("./pages/SeoGrowthPages.jsx").then((mod
 const GardenPage = lazy(() => import("./pages/SeoGrowthPages.jsx").then((module) => ({ default: module.GardenPage })));
 const BusinessPage = lazy(() => import("./pages/SeoGrowthPages.jsx").then((module) => ({ default: module.BusinessPage })));
 const ProjectsPage = lazy(() => import("./pages/ProjectPages.jsx").then((module) => ({ default: module.ProjectsPage })));
+const ProjectToledoPage = lazy(() => import("./pages/ProjectPages.jsx").then((module) => ({ default: module.ProjectToledoPage })));
 const ProjectEcijaPage = lazy(() => import("./pages/ProjectPages.jsx").then((module) => ({ default: module.ProjectEcijaPage })));
 const ProjectJerezPage = lazy(() => import("./pages/ProjectPages.jsx").then((module) => ({ default: module.ProjectJerezPage })));
 const ProjectUbriquePage = lazy(() => import("./pages/ProjectPages.jsx").then((module) => ({ default: module.ProjectUbriquePage })));
@@ -59,6 +60,7 @@ export default function AppRouter() {
         <Route path="/simulador-golf-jardin" element={<GardenPage />} />
         <Route path="/simulador-golf-negocio" element={<BusinessPage />} />
         <Route path="/proyectos" element={<ProjectsPage />} />
+        <Route path="/proyectos/simulador-golf-toledo" element={<ProjectToledoPage />} />
         <Route path="/proyectos/simulador-golf-villafranca-de-los-barros" element={<ProjectVillafrancaPage />} />
         <Route path="/proyectos/simulador-golf-ecija" element={<ProjectEcijaPage />} />
         <Route path="/proyectos/simulador-golf-jerez" element={<ProjectJerezPage />} />

@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, Mail, Phone } from "lucide-react";
 import { Breadcrumbs, LeadBand, PublicFooter, PublicHeader, SeoHead } from "../components/SeoLandingShell.jsx";
+import { toledoProjectPreview } from "../data/toledoProjectPreview.js";
 import { OFFICIAL_PROFILES } from "../lib/site-schema.js";
 
 const services = [
@@ -14,7 +15,7 @@ const criteria = [
   ["Primero el espacio y el uso", "Comprobamos medidas, obstáculos, lateralidad y swing antes de cerrar la selección de equipos. Una medida aislada o un kit de catálogo no resuelven todos los proyectos."],
   ["Recomendaciones con contexto", "Explicamos para qué jugador y sala tiene sentido cada opción. La compatibilidad, las distancias y las licencias se contrastan con la documentación del fabricante cuando dependen de un modelo concreto."],
   ["Precios con alcance visible", "Los rangos publicados orientan la decisión. El presupuesto de cada instalación debe detallar equipos, trabajos, configuración, desplazamiento e impuestos aplicables."],
-  ["Casos identificables", "Las fichas de los proyectos de Villafranca de los Barros, Ubrique, Écija y Jerez muestran fotografías de las instalaciones y explican el alcance de cada trabajo."],
+  ["Casos identificables", "Las fichas de los proyectos de Toledo, Villafranca de los Barros, Ubrique, Écija y Jerez muestran fotografías de las instalaciones y explican el alcance de cada trabajo."],
 ];
 
 export default function AboutAquiGolf() {
@@ -83,12 +84,13 @@ export default function AboutAquiGolf() {
         </div>
       </section>
 
-      <section className="border-y border-white/10">
+      <section id="proyectos" className="border-y border-white/10">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 lg:grid-cols-[1fr_0.8fr] lg:px-8">
           <div>
             <h2 className="text-3xl font-black">Proyectos que puedes consultar</h2>
-            <p className="mt-5 leading-8 text-zinc-300">Los proyectos de Villafranca de los Barros (Badajoz), Ubrique (Cádiz), Écija (Sevilla) y Jerez (Cádiz) muestran distintas soluciones para incorporar un simulador de golf al espacio disponible. En Villafranca de los Barros, el proyecto combina una instalación a medida con tecnología 4K. En Ubrique, el simulador se integra en una sala compartida para ocio y entrenamiento. Consulta las fotografías y el alcance de cada trabajo.</p>
+            <p className="mt-5 leading-8 text-zinc-300">Los proyectos de Toledo, Villafranca de los Barros (Badajoz), Ubrique (Cádiz), Écija (Sevilla) y Jerez (Cádiz) muestran distintas soluciones para incorporar un simulador de golf al espacio disponible. En Toledo, el recinto a medida incorpora una pantalla táctil frente al jugador y un suelo que permite practicar el putt. En Villafranca de los Barros, el proyecto combina una instalación a medida con tecnología 4K. En Ubrique, el simulador se integra en una sala compartida para ocio y entrenamiento. Consulta las fotografías y el alcance de cada trabajo.</p>
             <div className="mt-6 grid gap-4">
+              <a href={toledoProjectPreview.path} className="inline-flex items-center font-bold text-emerald-300">{toledoProjectPreview.title}<ArrowRight className="ml-2 h-4 w-4" /></a>
               <a href="/proyectos/simulador-golf-villafranca-de-los-barros" className="inline-flex items-center font-bold text-emerald-300">Simulador a medida en Villafranca de los Barros<ArrowRight className="ml-2 h-4 w-4" /></a>
               <a href="/proyectos/simulador-golf-ubrique" className="inline-flex items-center font-bold text-emerald-300">Instalación de simulador de golf en Ubrique<ArrowRight className="ml-2 h-4 w-4" /></a>
               <a href="/proyectos/simulador-golf-ecija" className="inline-flex items-center font-bold text-emerald-300">Proyecto residencial en Écija<ArrowRight className="ml-2 h-4 w-4" /></a>

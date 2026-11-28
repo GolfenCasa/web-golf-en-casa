@@ -4,7 +4,9 @@ import SpaceMeasurements from "./components/SpaceMeasurements.jsx";
 import { EMPTY_SPACE_MEASUREMENTS, getSpaceMeasurementsError } from "../shared/space-measurements.js";
 import GardenBudgetNotice from "./components/GardenBudgetNotice.jsx";
 import MeasurementConsent from "./components/MeasurementConsent.jsx";
+import BeforeAfterSlider from "./components/BeforeAfterSlider.jsx";
 import ProjectPhotoCarousel from "./components/ProjectPhotoCarousel.jsx";
+import { toledoProjectPreview } from "./data/toledoProjectPreview.js";
 import { projectCardImageSizes, ubriqueProjectPhotos } from "./data/ubriqueProjectPhotos.js";
 import { villafrancaProjectPhotos } from "./data/villafrancaProjectPhotos.js";
 import { captureFormMeasurementConsent } from "./lib/form-measurement-consent.js";
@@ -151,77 +153,6 @@ const featuredVideos = [
 
 
 
-
-function BeforeAfterSlider({ before, after, beforeSrcSet, afterSrcSet, alt }) {
-  const [position, setPosition] = useState(50);
-
-  return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-200">
-      <img
-        src={before}
-        srcSet={beforeSrcSet}
-        sizes={beforeSrcSet ? projectCardImageSizes : undefined}
-        alt={`${alt} antes`}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-
-      <div
-        className="absolute inset-0 overflow-hidden"
-        style={{ width: `${position}%` }}
-      >
-        <img
-          src={after}
-          srcSet={afterSrcSet}
-          sizes={afterSrcSet ? projectCardImageSizes : undefined}
-          alt={`${alt} después`}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover"
-          style={{
-            width: `${100 / (position / 100)}%`,
-            maxWidth: 'none',
-          }}
-        />
-      </div>
-
-      <div
-        className="absolute bottom-4 left-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white"
-      >
-        Después
-      </div>
-
-      <div
-        className="absolute bottom-4 right-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold text-white"
-      >
-        Antes
-      </div>
-
-      <div
-        className="absolute bottom-0 top-0 z-10 w-1 bg-white shadow-2xl"
-        style={{ left: `${position}%` }}
-      />
-
-      <input
-        type="range"
-        min="0"
-        max="100"
-        value={position}
-        onChange={(e) => setPosition(e.target.value)}
-        className="absolute inset-0 z-20 h-full w-full cursor-ew-resize opacity-0"
-        aria-label="Comparador antes y después"
-      />
-
-      <div
-        className="pointer-events-none absolute top-1/2 z-30 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-black/70 text-sm font-black text-white shadow-xl"
-        style={{ left: `${position}%` }}
-      >
-        ↔
-      </div>
-    </div>
-  );
-}
 
 function getYouTubeId(url) {
   if (!url) return '';
@@ -942,19 +873,20 @@ export default function GolfSimulatorLanding() {
       </h2>
 
       <p className="mt-5 text-lg leading-8 text-zinc-600">
-        Conoce nuestras instalaciones en Villafranca de los Barros, Ubrique, Écija y Jerez. Cada proyecto muestra cómo adaptamos el simulador al espacio y al uso previsto, con fotografías del resultado y los detalles del trabajo.
+        Conoce nuestras instalaciones en Toledo, Villafranca de los Barros, Ubrique, Écija y Jerez. Cada proyecto muestra cómo adaptamos el simulador al espacio y al uso previsto, con fotografías del resultado y los detalles del trabajo.
       </p>
     </div>
 
     <div className="mt-12 grid gap-6 md:grid-cols-2">
       {[
+        toledoProjectPreview,
         {
           title: 'Simulador de golf a medida en Villafranca de los Barros',
           location: 'Villafranca de los Barros, Badajoz',
           after: villafrancaProjectPhotos[0].src,
           photos: villafrancaProjectPhotos,
           path: '/proyectos/simulador-golf-villafranca-de-los-barros',
-          highlight: 'Nuevo proyecto · A medida · 4K',
+          highlight: 'A medida · 4K',
           description:
             'Una instalación hecha a medida, con diseño y acabados personalizados para el espacio del cliente. Tecnología 4K integrada para una experiencia de golf indoor adaptada a su forma de jugar.',
         },
@@ -1000,7 +932,9 @@ export default function GolfSimulatorLanding() {
               after={project.after}
               beforeSrcSet={project.beforeSrcSet}
               afterSrcSet={project.afterSrcSet}
-              alt={project.title}
+              sizes={projectCardImageSizes}
+              beforeAlt={project.beforeAlt || `${project.title} antes`}
+              afterAlt={project.afterAlt || `${project.title} después`}
             />
           ) : (
             <ProjectPhotoCarousel

@@ -5,6 +5,7 @@ import { EMPTY_SPACE_MEASUREMENTS, getSpaceMeasurementsError } from "../../share
 import GardenBudgetNotice from "../components/GardenBudgetNotice.jsx";
 import { ubriqueProjectPhotos, landingProjectImageSizes } from "../data/ubriqueProjectPhotos.js";
 import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
+import { toledoProjectPreview } from "../data/toledoProjectPreview.js";
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
 import { scheduleAbExposure } from "../lib/ab-experiment.js";
@@ -869,7 +870,7 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
       </section>
 
       {/* INSTALACIONES REALES */}
-      <section className="bg-white px-4 py-20 text-zinc-950 sm:px-6 lg:px-8"
+      <section id="proyectos" className="bg-white px-4 py-20 text-zinc-950 sm:px-6 lg:px-8"
         style={{ contentVisibility: "auto", containIntrinsicSize: "800px" }}
       >
         <div className="mx-auto max-w-7xl">
@@ -883,12 +884,22 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
             </h2>
 
             <p className="mt-5 text-lg leading-8 text-zinc-600">
-              Instalaciones realizadas en Villafranca de los Barros, Ubrique, Écija y Jerez. Consulta las
+              Instalaciones realizadas en Toledo, Villafranca de los Barros, Ubrique, Écija y Jerez. Consulta las
               fotografías de cada proyecto y compara el antes y después donde está disponible.
             </p>
           </div>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            <ProjectCard
+              title={toledoProjectPreview.title}
+              location={toledoProjectPreview.location}
+              after={toledoProjectPreview.after}
+              afterAlt={toledoProjectPreview.afterAlt}
+              srcSet={toledoProjectPreview.afterSrcSet}
+              sizes={landingProjectImageSizes}
+              path={toledoProjectPreview.path}
+              description={toledoProjectPreview.description}
+            />
             <ProjectCard
               title="Simulador a medida con tecnología 4K"
               location="Villafranca de los Barros, Badajoz"
@@ -938,7 +949,7 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
               Realizamos proyectos a medida para clientes particulares, academias y negocios indoor. Podemos desplazarnos y estudiar instalaciones en toda España.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              {["Villafranca de los Barros", "Badajoz", "Sevilla", "Cádiz", "Jerez", "Ubrique", "Sotogrande", "Málaga", "Marbella", "Madrid", "Toda España"].map((city) => (
+              {["Toledo", "Villafranca de los Barros", "Badajoz", "Sevilla", "Cádiz", "Jerez", "Ubrique", "Sotogrande", "Málaga", "Marbella", "Madrid", "Toda España"].map((city) => (
                 <CityPill key={city} city={city} />
               ))}
             </div>
@@ -2037,13 +2048,13 @@ function TestimonialCard({ name, role, text }) {
   );
 }
 
-function ProjectCard({ title, location, before, after, description, path, srcSet, sizes }) {
+function ProjectCard({ title, location, before, after, afterAlt, description, path, srcSet, sizes }) {
   return (
     <article className="overflow-hidden rounded-[2rem] border border-zinc-200 bg-zinc-50 shadow-xl">
       {before ? (
         <BeforeAfterSlider before={before} after={after} alt={title} />
       ) : (
-        <img src={after} srcSet={srcSet} sizes={sizes} alt={`${title}: instalación terminada`} width="1600" height="1200" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+        <img src={after} srcSet={srcSet} sizes={sizes} alt={afterAlt ?? `${title}: instalación terminada`} width="1600" height="1200" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
       )}
 
       <div className="p-6">
