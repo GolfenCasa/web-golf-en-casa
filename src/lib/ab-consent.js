@@ -1,6 +1,9 @@
+import { AB_ASSIGNMENT_TTL, sanitizeAbAssignment } from './ab-assignment.js';
+
 export const AB_VARIANT_KEY = 'golf_en_casa_ab_landing_v1';
 export const AB_PENDING_KEY = 'golf_en_casa_ab_pending_v1';
-const TTL = 30 * 24 * 60 * 60 * 1000;
+export const AB_MEASURED_KEY = 'golf_en_casa_ab_measured_v1';
+const measuredAssignments = new WeakMap();
 
 // The API is unavailable until CookieYes finishes loading. That is not rejection.
 export function getAbConsentState() {
@@ -16,7 +19,9 @@ export function getAbConsentState() {
 
 export function clearAbStorage() {
   if (typeof window === 'undefined') return;
+  measuredAssignments.delete(window);
   try { window.localStorage.removeItem(AB_VARIANT_KEY); } catch { /* Storage may be blocked. */ }
+  try { window.localStorage.removeItem(AB_MEASURED_KEY); } catch { /* Storage may be blocked. */ }
   try { window.sessionStorage.removeItem(AB_PENDING_KEY); } catch { /* Storage may be blocked. */ }
 }
 
@@ -38,5 +43,24 @@ export function readAbVariant(now = Date.now()) {
 
 export function saveAbVariant(variant, now = Date.now()) {
   if (!canMeasureAb()) return;
-  try { window.localStorage.setItem(AB_VARIANT_KEY, JSON.stringify({ variant, expiresAt: now + TTL })); } catch { /* Navigation remains available. */ }
+  try {
+    window.localStorage.setItem(AB_VARIANT_KEY, JSON.stringify({ variant, expiresAt: now + AB_ASSIGNMENT_TTL }));
+  } catch { /* Navigation remains available. */ }
+}
+
+export function readMeasuredAbAssignment() {
+  if (typeof window === 'undefined' || window.__GOLF_EN_CASA_TRACKING_ENABLED__ === false || !canMeasureAb()) return null;
+  try {
+    const stored = sanitizeAbAssignment(JSON.parse(window.localStorage.getItem(AB_MEASURED_KEY)));
+    if (stored) return stored;
+  } catch { /* Storage is optional. */ }
+  return sanitizeAbAssignment(measuredAssignments.get(window));
+}
+
+export function saveMeasuredAbAssignment(value) {
+  if (!canMeasureAb()) return;
+  const assignment = sanitizeAbAssignment(value);
+  if (!assignment) return;
+  measuredAssignments.set(window, assignment);
+  try { window.localStorage.setItem(AB_MEASURED_KEY, JSON.stringify(assignment)); } catch { /* Storage is optional. */ }
 }

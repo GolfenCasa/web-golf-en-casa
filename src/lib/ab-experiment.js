@@ -1,8 +1,11 @@
 import {
   AB_PENDING_KEY, canMeasureAb, getAbConsentState, readAbVariant, saveAbVariant,
+  readMeasuredAbAssignment, saveMeasuredAbAssignment,
 } from './ab-consent.js';
+import { AB_EXPERIMENT_NAME } from './ab-assignment.js';
 
-export const AB_EXPERIMENT_NAME = 'landing_control_vs_landing_2';
+export { AB_EXPERIMENT_NAME };
+export { readMeasuredAbAssignment as getMeasuredAbAssignment } from './ab-consent.js';
 export const AB_VARIANTS = {
   control: { path: '/instalacion-simuladores-golf', landingVersion: 'landing_control_v1' },
   landing_2: { path: '/estudio-simulador-golf', landingVersion: 'landing_2_clarity_v1' },
@@ -107,6 +110,14 @@ export function scheduleAbExposure({ expectedVariant, landingVersion }) {
       ab_variant: expectedVariant, landing_version: landingVersion,
       exposure_page: window.location.pathname,
     });
+    if (readMeasuredAbAssignment()?.variant !== pending.variant) {
+      saveMeasuredAbAssignment({
+        experimentName: AB_EXPERIMENT_NAME,
+        variant: pending.variant,
+        assignedAt: pending.sentAt,
+        assignmentId: window.crypto?.randomUUID?.(),
+      });
+    }
     return true;
   });
 }

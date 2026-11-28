@@ -27,6 +27,7 @@ import {
   captureAttribution,
   getCurrentBrowserPath,
   prepareAttributedLink,
+  prepareWhatsAppLink,
 } from "../lib/attribution";
 
 const WHATSAPP_PHONE = "34678107234";
@@ -34,14 +35,13 @@ const WHATSAPP_MESSAGE =
   "Hola, quiero información sobre los planes Aquí Golf CARE y CARE+ para mi simulador.";
 const CALENDLY_URL = "https://calendly.com/simuladores-aquigolf/30min";
 
-const buildCareWhatsAppUrl = (attribution, button) =>
-  buildWhatsAppUrl({
-    phone: WHATSAPP_PHONE,
-    message: WHATSAPP_MESSAGE,
-    attribution,
-    pagePath: getCurrentBrowserPath({ fallback: "/care" }),
-    button,
-  });
+const getCareWhatsAppOptions = (attribution, button) => ({
+  phone: WHATSAPP_PHONE,
+  message: WHATSAPP_MESSAGE,
+  attribution,
+  pagePath: getCurrentBrowserPath({ fallback: "/care" }),
+  button,
+});
 
 const careFeatures = [
   "Soporte técnico remoto",
@@ -169,14 +169,17 @@ export default function GolfEnCasaCARE() {
   );
 
   const whatsappUrls = useMemo(
-    () => ({
-      floating: buildCareWhatsAppUrl(attribution, "care_floating_button"),
-      hero: buildCareWhatsAppUrl(attribution, "care_hero"),
-      pricingCare: buildCareWhatsAppUrl(attribution, "pricing_care"),
-      pricingCarePlus: buildCareWhatsAppUrl(attribution, "pricing_care_plus"),
-      request: buildCareWhatsAppUrl(attribution, "care_request_section"),
-      final: buildCareWhatsAppUrl(attribution, "care_final_cta"),
-    }),
+    () => {
+      const buildUrl = (button) => buildWhatsAppUrl(getCareWhatsAppOptions(attribution, button));
+      return {
+        floating: buildUrl("care_floating_button"),
+        hero: buildUrl("care_hero"),
+        pricingCare: buildUrl("pricing_care"),
+        pricingCarePlus: buildUrl("pricing_care_plus"),
+        request: buildUrl("care_request_section"),
+        final: buildUrl("care_final_cta"),
+      };
+    },
     [attribution],
   );
 
@@ -192,13 +195,9 @@ export default function GolfEnCasaCARE() {
   };
 
   const refreshWhatsAppLink = (event, button) => {
-    const freshAttribution = captureAttribution();
-    const href = buildCareWhatsAppUrl(freshAttribution, button);
-
-    if (event?.currentTarget) event.currentTarget.href = href;
-    setAttribution(freshAttribution);
-
-    return { attribution: freshAttribution, href };
+    const prepared = prepareWhatsAppLink(event, getCareWhatsAppOptions(attribution, button));
+    setAttribution(prepared.attribution);
+    return prepared;
   };
 
   const trackWhatsAppClick = ({

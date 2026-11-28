@@ -1,3 +1,6 @@
+import { sanitizeAbAssignment, serializeAbAssignment } from "../../src/lib/ab-assignment.js";
+import { prependSpaceMeasurementsToCrmNotes } from "./space-measurements-message.js";
+
 const FIELD_LIMITS = Object.freeze({
   source: 120,
   medium: 120,
@@ -107,8 +110,27 @@ export const sanitizeLeadAttribution = (value) => {
     attribution.lastTouch = addAiFields(sanitizeFields(input.lastTouch, TOUCH_FIELDS), input.lastTouch);
   }
 
+  const abAssignment = sanitizeAbAssignment(input.abAssignment);
+  if (abAssignment) attribution.abAssignment = abAssignment;
+
   return attribution;
 };
+
+export function getCrmLeadAttributionFields(attribution, dimensions, notes) {
+  const abAssignment = attribution.abAssignment;
+  const reference = serializeAbAssignment(abAssignment);
+  // The CRM report reads only the field immediately after the dimensions.
+  // Free-form notes can occupy that position when there is no assignment.
+  const safeNotes = /^Referencia A\/B\s*:/i.test(notes) ? `Mensaje: ${notes}` : notes;
+  return {
+    message: prependSpaceMeasurementsToCrmNotes(dimensions, [
+      reference ? `Referencia A/B: ${reference}` : "",
+      safeNotes,
+    ].filter(Boolean).join(" | ")),
+    attribution,
+    ...(reference ? { abAssignment } : {}),
+  };
+}
 
 const formatSourceMedium = (touch) =>
   [touch.source, touch.medium].filter(Boolean).join(" / ") || "direct / none";
@@ -134,6 +156,7 @@ export const getAttributionSummaryRows = (value) => {
   const attribution = sanitizeLeadAttribution(value);
   const firstTouch = summaryTouch(attribution, "firstTouch");
   const lastTouch = summaryTouch(attribution, "lastTouch");
+  const assignmentReference = serializeAbAssignment(attribution.abAssignment);
 
   const rows = [
     [
@@ -149,6 +172,7 @@ export const getAttributionSummaryRows = (value) => {
     ["Último contacto — IDs de clic", formatClickIds(lastTouch)],
     ["Último contacto — Landing", lastTouch.landingPage || "No disponible"],
   ];
+  if (assignmentReference) rows.push(["Referencia A/B", assignmentReference]);
   if (firstTouch.ai_referral || lastTouch.ai_referral) {
     rows.push(
       ["Primer contacto — Referencia IA", firstTouch.ai_referral ? firstTouch.ai_source : "No detectada"],

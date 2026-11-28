@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canMeasureAb, AB_PENDING_KEY, AB_VARIANT_KEY } from '../src/lib/ab-consent.js';
-import { AB_VARIANTS, scheduleAbNavigation, scheduleAbExposure } from '../src/lib/ab-experiment.js';
+import { AB_VARIANTS, getMeasuredAbAssignment, scheduleAbNavigation, scheduleAbExposure } from '../src/lib/ab-experiment.js';
+import { AB_ASSIGNMENT_TTL, parseAbAssignment, serializeAbAssignment } from '../src/lib/ab-assignment.js';
+
+const assignmentId = 'c560b44c-9cb7-4b9e-a402-79c26456dbcd';
 
 function fixture(t, random = 0.75) {
   const originalNow = Date.now, originalRandom = Math.random;
@@ -18,6 +21,7 @@ function fixture(t, random = 0.75) {
     location: { pathname: '/simulador-golf', search: '?utm_source=test', hash: '#estudio' },
     localStorage: storage(local), sessionStorage: storage(session), dataLayer: [],
     getCkyConsent: () => consent,
+    crypto: { randomUUID: () => assignmentId },
     google_tag_manager: { 'GTM-T7PPSQWJ': {} },
     setTimeout(fn, ms) { const id = ++nextId; timers.set(id, { at: now + ms, fn }); return id; },
     clearTimeout(id) { timers.delete(id); },
@@ -150,6 +154,29 @@ test('direct landing visit is not an A/B assignment', t => {
   f.setConsent('granted'); window.location.pathname = AB_VARIANTS.control.path;
   f.exposure('control'); f.tick();
   assert.equal(window.dataLayer.length, 0);
+  assert.equal(getMeasuredAbAssignment(), null);
+});
+
+test('CRM assignment starts with the measured event and follows the visitor across pages', t => {
+  const f = fixture(t);
+  f.setConsent('granted'); f.route(); f.tick();
+  assert.equal(getMeasuredAbAssignment(), null);
+
+  f.exposure('landing_2'); f.tick();
+  const assignment = {
+    experimentName: 'landing_control_vs_landing_2', variant: 'landing_2', assignedAt: Date.now(), assignmentId,
+  };
+  assert.deepEqual(getMeasuredAbAssignment(), assignment);
+  const reference = serializeAbAssignment(assignment);
+  assert.deepEqual(parseAbAssignment(reference), assignment);
+  assert.equal(parseAbAssignment(reference, assignment.assignedAt + AB_ASSIGNMENT_TTL), null);
+
+  global.window = { ...window, location: { ...window.location, pathname: AB_VARIANTS.control.path } };
+  assert.deepEqual(getMeasuredAbAssignment(), assignment);
+  f.setConsent('denied');
+  assert.equal(getMeasuredAbAssignment(), null);
+  f.setConsent('granted');
+  assert.equal(getMeasuredAbAssignment(), null);
 });
 
 test('wrong landing and expired exposures are not counted', t => {

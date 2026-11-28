@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { AB_ASSIGNMENT_TTL, AB_EXPERIMENT_NAME } from "../src/lib/ab-assignment.js";
+import { AB_MEASURED_KEY } from "../src/lib/ab-consent.js";
+import { decodeCalendlyTracking } from "../src/lib/calendly-attribution.js";
 
 import {
   ATTRIBUTION_SCHEMA_VERSION,
@@ -330,7 +333,7 @@ globalThis.window = {
   },
   localStorage: {
     getItem(key) {
-      reads += 1;
+      if (key !== AB_MEASURED_KEY) reads += 1;
       return browserStorage.get(key) || null;
     },
     setItem(key, value) {
@@ -371,16 +374,66 @@ assert.equal(
 );
 assert.equal(reads, 3);
 assert.equal(writes, 2);
+
+// Calendly preserves the measured assignment even if the current page is not its landing.
+const measuredAssignment = {
+  experimentName: AB_EXPERIMENT_NAME,
+  variant: "landing_2",
+  assignedAt: Date.now(),
+  assignmentId: "36f501d6-89c3-4b1e-9887-06c704f41c60",
+};
+browserStorage.set(AB_MEASURED_KEY, JSON.stringify(measuredAssignment));
+const abCalendlyHref = prepareAttributedLink(
+  { currentTarget: browserTarget },
+  "https://calendly.com/example/30min?month=2026-09",
+  browserCapture,
+).href;
+const abCalendlyUrl = new URL(abCalendlyHref);
+const returnedTracking = Object.fromEntries(abCalendlyUrl.searchParams);
+assert.equal(browserTarget.href, abCalendlyHref);
+assert.equal(returnedTracking.utm_source, "meta");
+assert.equal(returnedTracking.utm_campaign, "retargeting");
+assert.equal(returnedTracking.month, "2026-09");
+assert.equal(returnedTracking.fbclid, undefined);
+assert.deepEqual(decodeCalendlyTracking(returnedTracking), {
+  tracking: { ...returnedTracking, utm_content: "hero" },
+  assignment: measuredAssignment,
+});
+assert.equal(appendAttributionToUrl(abCalendlyHref, directTouch), abCalendlyHref);
+const measuredDirectUrl = new URL(appendAttributionToUrl(directCalendlyUrl, directTouch));
+assert.deepEqual(decodeCalendlyTracking(Object.fromEntries(measuredDirectUrl.searchParams)), {
+  tracking: { month: "2026-09", utm_content: null },
+  assignment: measuredAssignment,
+});
+assert.equal(decodeCalendlyTracking(returnedTracking, Date.now() + AB_ASSIGNMENT_TTL).assignment, null);
+const lengthAvailable = 255 - returnedTracking.utm_content.split("|").at(-1).length - 1;
+const contentPrefix = "x".repeat(lengthAvailable - 1);
+const longContentHref = appendAttributionToUrl("https://calendly.com/example/30min", {
+  ...googleTouch,
+  content: contentPrefix + "🏌️".repeat(30),
+});
+const longContent = new URL(longContentHref).searchParams.get("utm_content");
+assert.ok(longContent.length <= 255);
+assert.deepEqual(decodeCalendlyTracking({ utm_content: longContent }), {
+  tracking: { utm_content: contentPrefix },
+  assignment: measuredAssignment,
+});
+assert.doesNotMatch(appendAttributionToUrl("https://calendly.com.example.org/30min", googleTouch), /AGAB1/);
+
+window.getCkyConsent = () => ({ isUserActionCompleted: true, categories: { analytics: false } });
+assert.equal(new URL(appendAttributionToUrl(abCalendlyHref, directTouch)).searchParams.get("utm_content"), "hero");
 delete globalThis.window;
 delete globalThis.document;
 Date.now = originalDateNow;
 
 // SSR: neither helper reads nor writes storage when browser globals are absent.
+const readsBeforeSsr = reads;
+const writesBeforeSsr = writes;
 assert.equal(typeof globalThis.window, "undefined");
 assert.equal(typeof globalThis.document, "undefined");
 assert.equal(readStoredAttribution().expiresAt, "");
 assert.equal(captureAttribution().expiresAt, "");
-assert.equal(reads, 3);
-assert.equal(writes, 2);
+assert.equal(reads, readsBeforeSsr);
+assert.equal(writes, writesBeforeSsr);
 
 console.log("Attribution tests passed");
