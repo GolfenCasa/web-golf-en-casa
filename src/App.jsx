@@ -660,7 +660,7 @@ export default function GolfSimulatorLanding() {
                 <Star className="h-4 w-4" /> Diseño, instalación y consultoría para simuladores de golf
               </div>
               <h1 className="max-w-4xl text-5xl font-black leading-tight tracking-tight md:text-7xl">
-                Construye tu simulador de golf sin errores caros.
+                Tu simulador de golf, hecho a medida.
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-300">
                 Te ayudo a diseñar, comprar e instalar un simulador de golf en casa o negocio: desde la elección del launch monitor hasta la pantalla, proyector, PC, software, seguridad y configuración final.
