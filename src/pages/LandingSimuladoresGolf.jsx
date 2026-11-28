@@ -10,6 +10,7 @@ import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
 import { scheduleAbExposure } from "../lib/ab-experiment.js";
 import { enhancedConversionData } from "../lib/consent.js";
+import { normalizeSpanishLeadPhone } from "../lib/lead-phone.js";
 import { getEntityGraph } from "../lib/site-schema.js";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -229,6 +230,7 @@ export default function LandingSimuladoresGolf() {
     }
     const measurementConsent = captureFormMeasurementConsent(e.currentTarget, "es");
     if (submitState === "sending") return;
+    const phone = normalizeSpanishLeadPhone(form.phone);
     setSubmitState("sending");
     setSubmitError("");
 
@@ -239,6 +241,7 @@ export default function LandingSimuladoresGolf() {
         body: JSON.stringify({
           measurementConsent,
           ...form,
+          phone,
           companyWebsite: e.currentTarget.elements.companyWebsite?.value || "",
           privacyConsent:
             e.currentTarget.elements.privacyConsent?.checked === true,
@@ -266,7 +269,7 @@ export default function LandingSimuladoresGolf() {
         source_declared: form.sourceDeclared,
         user_data: enhancedConversionData({
           email_address: form.email.trim().toLowerCase(),
-          phone_number: form.phone.trim(),
+          phone_number: phone,
         }, measurementConsent),
         ...attributionEventData(attribution),
       });

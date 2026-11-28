@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { normalizeSpanishLeadPhone } from "../src/lib/lead-phone.js";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, "..");
@@ -58,6 +59,30 @@ assert.match(appSource, /id=["']email["'][^>]*type=["']email["']/);
 assert.match(appSource, /id=["']phone["'][^>]*type=["']tel["']/);
 assert.match(appSource, /lg:hidden/);
 assert.match(appSource, /max-h-\[calc\(100dvh-10rem\)\]/);
+
+for (const relativePath of [
+  "src/pages/LandingSimuladoresGolf.jsx",
+  "src/pages/LandingSimuladoresGolfAds2.jsx",
+]) {
+  const source = components.find(([candidate]) => candidate === relativePath)[1];
+  assert.match(source, /const phone = normalizeSpanishLeadPhone\(form\.phone\)/);
+  assert.match(source, /body: JSON\.stringify\(\{\s*measurementConsent,\s*\.\.\.form,\s*phone,/);
+  assert.match(source, /user_data: enhancedConversionData\(\{[^}]*phone_number: phone,/);
+}
+
+for (const [input, expected] of [
+  ["600123456", "+34600123456"],
+  [" 600-123-456 ", "+34600123456"],
+  ["912 345 678", "+34912345678"],
+  ["34 600 123 456", "+34600123456"],
+  ["+34 600 123 456", "+34600123456"],
+  ["+33 6 00 12 34 56", "+33600123456"],
+  ["00 33 6 00 12 34 56", "+33600123456"],
+  ["+1 (202) 555-0100", "+12025550100"],
+  ["12345", "12345"],
+]) {
+  assert.equal(normalizeSpanishLeadPhone(input), expected);
+}
 
 for (const relativePath of [
   "src/pages/LandingSignatureProjects.jsx",
