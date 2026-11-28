@@ -103,3 +103,43 @@ test('WhatsApp refreshes the measured assignment across pages and omits it after
   assert.doesNotMatch(text(target.href), /Referencia A\/B:/);
   assert.equal(storage.has(AB_MEASURED_KEY), false);
 });
+
+test('WhatsApp preserves the full Meta ad ID across navigation only with advertising consent', () => {
+  const id = '120220000000000129';
+  const storage = new Map();
+  let advertisement = true;
+  globalThis.window = {
+    location: { href: `https://aquigolf.es/simulador-golf?meta_ad_id=${id}&fbclid=PRIVATE-CLICK`, hostname: 'aquigolf.es' },
+    getCkyConsent: () => ({ isUserActionCompleted: true, categories: { analytics: true, advertisement } }),
+    localStorage: {
+      getItem: key => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key),
+    },
+  };
+  globalThis.document = { referrer: `https://www.facebook.com/?meta_ad_id=${id}&story=123` };
+  const options = { phone: '34600111222', message: 'Consulta', pagePath: '/estudio-simulador-golf' };
+  const message = () => new URL(prepareWhatsAppLink(null, options).href).searchParams.get('text');
+  const formAttribution = () => toLeadAttribution(undefined, {
+    conversionPage: `/estudio-simulador-golf?utm_source=meta&meta_ad_id=${id}&utm_content=video%20final#formulario`,
+  });
+
+  assert.match(message(), /Ref: META/);
+  const form = formAttribution();
+  assert.equal(form.conversionPage, '/estudio-simulador-golf?utm_source=meta&utm_content=video%20final#formulario');
+  assert.equal(form.landingPage, '/simulador-golf?fbclid=PRIVATE-CLICK');
+  assert.equal(form.referrer, 'https://www.facebook.com/?story=123');
+  assert.doesNotMatch(JSON.stringify(form), /120220000000000129|meta_ad_id|metaAdId/);
+  window.location.href = 'https://aquigolf.es/estudio-simulador-golf';
+  assert.ok(message().split('\n').includes(`ID de anuncio Meta: ${id}`));
+  assert.doesNotMatch(message(), /PRIVATE-CLICK|meta_ad_id=/);
+
+  advertisement = false;
+  assert.doesNotMatch(message(), /ID de anuncio Meta:/);
+  assert.doesNotMatch(storage.get(ATTRIBUTION_STORAGE_KEY), /120220000000000129|meta_ad_id=/);
+  assert.doesNotMatch(JSON.stringify(formAttribution()), /120220000000000129|meta_ad_id|metaAdId/);
+
+  advertisement = true;
+  window.location.href = 'https://aquigolf.es/estudio-simulador-golf?utm_source=meta&utm_medium=paid_social&meta_ad_id=%7B%7Bad.id%7D%7D';
+  assert.doesNotMatch(message(), /ID de anuncio Meta:|\{\{ad\.id\}\}/);
+});

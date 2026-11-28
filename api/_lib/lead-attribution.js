@@ -1,4 +1,5 @@
 import { sanitizeAbAssignment, serializeAbAssignment } from "../../src/lib/ab-assignment.js";
+import { stripMetaAdIdFromUrl } from "../../shared/meta-ad-id.js";
 import { prependSpaceMeasurementsToCrmNotes } from "./space-measurements-message.js";
 
 const FIELD_LIMITS = Object.freeze({
@@ -22,6 +23,7 @@ const LEGACY_FIELDS = Object.freeze(Object.keys(FIELD_LIMITS));
 const TOUCH_FIELDS = Object.freeze(
   LEGACY_FIELDS.filter((field) => field !== "conversionPage"),
 );
+const URL_FIELDS = new Set(["landingPage", "conversionPage", "referrer"]);
 const CLICK_ID_FIELDS = Object.freeze([
   ["GCLID", "gclid"],
   ["GBRAID", "gbraid"],
@@ -36,7 +38,7 @@ const AI_REFERRER_DOMAINS = ["chatgpt.com", "chat.openai.com", "perplexity.ai", 
 const isRecord = (value) =>
   Boolean(value && typeof value === "object" && !Array.isArray(value));
 
-const clean = (value, maxLength) =>
+const clean = (value, maxLength = Infinity) =>
   String(value ?? "")
     .trim()
     .replaceAll("\u0000", "")
@@ -58,9 +60,12 @@ const sanitizeFields = (value, fields) => {
   const input = isRecord(value) ? value : {};
 
   return Object.fromEntries(
-    fields.map((field) => [field, field === "referrer"
-      ? sanitiseAiReferrer(clean(input[field], FIELD_LIMITS[field]))
-      : clean(input[field], FIELD_LIMITS[field])]),
+    fields.map((field) => {
+      const fieldValue = URL_FIELDS.has(field)
+        ? stripMetaAdIdFromUrl(clean(input[field])).slice(0, FIELD_LIMITS[field])
+        : clean(input[field], FIELD_LIMITS[field]);
+      return [field, field === "referrer" ? sanitiseAiReferrer(fieldValue) : fieldValue];
+    }),
   );
 };
 
