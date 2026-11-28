@@ -27,6 +27,18 @@
 
         if (!productionHosts.includes(w.location.hostname)) {
           w.__GOLF_EN_CASA_TRACKING_ENABLED__ = false;
+          // Synthetic consent for this isolated QA preview only. GTM stays disabled here.
+          const qa = new URLSearchParams(w.location.search);
+          const qaConsent = qa.get("qa_consent");
+          const qaHost = w.location.hostname.startsWith("web-golf-en-casa-git-codex-meta-") &&
+            w.location.hostname.endsWith("-golf-en-casa-s-projects.vercel.app");
+          if (qaHost && qa.get("qa_whatsapp") === "20261128" && ["granted", "denied"].includes(qaConsent)) {
+            const granted = qaConsent === "granted";
+            w.getCkyConsent = () => ({
+              isUserActionCompleted: true,
+              categories: { analytics: granted, advertisement: granted },
+            });
+          }
           // Independent CMP on the protected migration preview. Production uses GTM.
           if (w.location.hostname === "web-golf-en-casa-git-aqui-golf-preview-golf-en-casa-s-projects.vercel.app") {
             const cmp = d.createElement("script");
