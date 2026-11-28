@@ -707,6 +707,36 @@ test("formularios: un mensaje libre no ocupa la posición de la referencia A/B",
   assert.doesNotMatch(crm.message, /^Medidas del espacio: [^|\r\n]* \| Referencia A\/B:/);
 });
 
+test("viability-lead: elimina el ID de Meta de las notas y la atribución del formulario", async () => {
+  const endpoint = endpoints.find(({ name }) => name === "viability-lead");
+  const id = "120256425353750311";
+  const cleanConversionPage = "/estudio-simulador-golf?utm_source=meta&utm_content=video%20final#formulario";
+  const touch = {
+    landingPage: `https://aquigolf.es/simulador-golf?meta_ad_id=${id}&utm_source=meta`,
+    referrer: `https://www.facebook.com/?utm_medium=paid_social&meta_ad_id=${id}`,
+    metaAdId: id,
+  };
+  const body = clone(endpoint.validBody);
+  body.attribution = {
+    ...body.attribution,
+    ...touch,
+    conversionPage: `/estudio-simulador-golf?utm_source=meta&meta_ad_id=${id}&utm_content=video%20final&meta%5Fad%5Fid=${id}#formulario`,
+    firstTouch: touch,
+    lastTouch: touch,
+  };
+
+  const { response, calls } = await invoke(endpoint, body, successfulFetch);
+  assertSuccessAfterEmail(response);
+  const crm = parseRequestBody(calls[1].options);
+  const email = parseRequestBody(calls[0].options);
+  assert.match(crm.message, /Página conversión: \/estudio-simulador-golf/);
+  assert.ok(crm.message.includes(cleanConversionPage));
+  assert.equal(crm.attribution.conversionPage, cleanConversionPage);
+  assert.equal(crm.attribution.landingPage, "https://aquigolf.es/simulador-golf?utm_source=meta");
+  assert.equal(crm.attribution.referrer, "https://www.facebook.com/?utm_medium=paid_social");
+  assert.doesNotMatch(JSON.stringify([crm, email]), /120256425353750311|meta_ad_id|metaAdId/);
+});
+
 for (const endpoint of endpoints) {
   test(`${endpoint.name}: confirma una escritura tardía sin duplicar solicitudes`, async () => {
     const { response, calls } = await invoke(endpoint, endpoint.validBody, async ({ url, options }) => {

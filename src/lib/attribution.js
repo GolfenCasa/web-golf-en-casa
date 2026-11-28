@@ -11,6 +11,7 @@ import { getMeasurementConsent } from "./consent.js";
 import { appendCalendlyAssignment } from "./calendly-attribution.js";
 import { serializeAbAssignment } from "./ab-assignment.js";
 import { getMeasuredAbAssignment } from "./ab-experiment.js";
+import { META_AD_ID_PARAM, stripMetaAdIdFromUrl } from "../../shared/meta-ad-id.js";
 
 export const ATTRIBUTION_STORAGE_KEY = "golf_en_casa_attribution_v1";
 export const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -20,7 +21,6 @@ const SITE_ORIGIN = "https://aquigolf.es";
 const LEGACY_ATTRIBUTION_STORAGE_KEYS = ["golf_en_casa_signature_attribution_v1"];
 const GOOGLE_CLICK_IDS = ["gclid", "gbraid", "wbraid"];
 const CLICK_ID_FIELDS = [...GOOGLE_CLICK_IDS, "fbclid", "msclkid"];
-const META_AD_ID_PARAM = "meta_ad_id";
 const ADVERTISING_URL_PARAMS = [...CLICK_ID_FIELDS, META_AD_ID_PARAM];
 const UTM_FIELDS = [
   ["utm_source", "source"],
@@ -471,6 +471,16 @@ export const getAttributionTouch = (attribution, model = "last") => {
   return normaliseTouch(attribution);
 };
 
+const toFormTouch = (touch) => {
+  const formTouch = {
+    ...touch,
+    landingPage: stripMetaAdIdFromUrl(touch.landingPage),
+    referrer: stripMetaAdIdFromUrl(touch.referrer),
+  };
+  delete formTouch.metaAdId;
+  return formTouch;
+};
+
 /**
  * Keeps lead requests compatible with the existing flat API contract while
  * the browser record retains both first and last touch internally.
@@ -481,12 +491,11 @@ export const toLeadAttribution = (
 ) => {
   // Re-read at submission: the initial React state may predate consent or its withdrawal.
   if (isBrowserEnvironment()) attribution = captureAttribution();
-  const selectedModel = model === "first" ? "first" : "last";
-  const otherModel = selectedModel === "first" ? "last" : "first";
-  const touch = getAttributionTouch(attribution, selectedModel);
-  const otherTouch = getAttributionTouch(attribution, otherModel);
-  const firstTouch = getAttributionTouch(attribution, "first");
-  const lastTouch = getAttributionTouch(attribution, "last");
+  const firstTouch = toFormTouch(getAttributionTouch(attribution, "first"));
+  const lastTouch = toFormTouch(getAttributionTouch(attribution, "last"));
+  const hasFirstTouchModel = model === "first";
+  const touch = hasFirstTouchModel ? firstTouch : lastTouch;
+  const otherTouch = hasFirstTouchModel ? lastTouch : firstTouch;
   const clickIds = Object.fromEntries(
     CLICK_ID_FIELDS.map((field) => [field, touch[field] || otherTouch[field] || ""]),
   );
@@ -494,7 +503,7 @@ export const toLeadAttribution = (
 
   return {
     version: ATTRIBUTION_SCHEMA_VERSION,
-    attributionModel: selectedModel === "first" ? "first_touch" : "last_touch",
+    attributionModel: hasFirstTouchModel ? "first_touch" : "last_touch",
     source: touch.source,
     medium: touch.medium,
     ...(Object.hasOwn(touch, "ai_referral") ? {
@@ -506,7 +515,7 @@ export const toLeadAttribution = (
     term: touch.term,
     ...clickIds,
     landingPage: touch.landingPage,
-    conversionPage: cleanText(conversionPage, 1000),
+    conversionPage: cleanText(stripMetaAdIdFromUrl(conversionPage), 1000),
     referrer: touch.referrer,
     capturedAt: touch.capturedAt,
     firstTouch,
