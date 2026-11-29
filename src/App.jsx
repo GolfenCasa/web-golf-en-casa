@@ -11,9 +11,9 @@ import { projectCardImageSizes, ubriqueProjectPhotos } from "./data/ubriqueProje
 import { villafrancaProjectPhotos } from "./data/villafrancaProjectPhotos.js";
 import { captureFormMeasurementConsent } from "./lib/form-measurement-consent.js";
 import { enhancedConversionData } from "./lib/consent.js";
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Ruler, Monitor, Wrench, Video, Home, Building2, Warehouse, Phone, Mail, MapPin, Star, ShieldCheck, ClipboardCheck, PlayCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Ruler, Monitor, Wrench, Video, Home, Building2, Warehouse, Phone, Mail, MapPin, Star, ShieldCheck, ClipboardCheck, Play, PlayCircle } from 'lucide-react';
 import {
   FaYoutube,
   FaInstagram,
@@ -170,6 +170,61 @@ function getYouTubeId(url) {
   }
 
   return url;
+}
+
+function HomeHeroVideo() {
+  const videoRef = useRef(null);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
+
+  function playVideo() {
+    const video = videoRef.current;
+    setPlaybackFailed(false);
+    if (video.error) video.load();
+    video.play().catch(() => setPlaybackFailed(true));
+  }
+
+  return (
+    <div className="relative w-full max-w-[280px] overflow-hidden rounded-[2rem] border border-white/10 bg-black shadow-2xl sm:max-w-[340px] md:max-w-[380px] lg:max-w-[420px]">
+      <video
+        ref={videoRef}
+        className="block w-full"
+        controls={hasStarted}
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster="/video_promocion3-poster-20261112.webp"
+        src="/video_promocion3-optimized.mp4"
+        width="406"
+        height="720"
+        aria-label="Vídeo de una instalación de simulador de golf"
+        onPlaying={() => {
+          setHasStarted(true);
+          setPlaybackFailed(false);
+        }}
+      >
+        Tu navegador no soporta vídeo HTML5.
+      </video>
+      {!hasStarted && (
+        <button
+          type="button"
+          aria-label="Reproducir vídeo del simulador de golf"
+          onClick={playVideo}
+          className="group absolute inset-0 grid w-full place-items-center rounded-[2rem] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 focus-visible:outline-none"
+        >
+          <span aria-hidden="true" className="grid size-20 place-items-center rounded-full border border-white/50 bg-black/55 text-white shadow-lg transition-colors group-hover:bg-black/75 group-focus-visible:bg-black/75 sm:size-24">
+            <Play className="size-9 translate-x-0.5 fill-current sm:size-11" />
+          </span>
+        </button>
+      )}
+      {playbackFailed && (
+        <p role="status" className="pointer-events-none absolute inset-x-4 bottom-4 rounded-xl bg-black/80 px-4 py-3 text-center text-sm text-white">
+          No se pudo reproducir el vídeo. Vuelve a pulsar el botón para intentarlo de nuevo.
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function GolfSimulatorLanding() {
@@ -653,7 +708,7 @@ export default function GolfSimulatorLanding() {
 
       <main id="inicio">
         <section className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.28),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.18),transparent_30%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.28),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.18),transparent_30%)]" />
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 md:items-center md:py-20 lg:px-8 lg:py-28">
             <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative z-10">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-sm text-emerald-200">
@@ -681,20 +736,7 @@ export default function GolfSimulatorLanding() {
 
              <div className="mt-8 flex flex-col items-center gap-5 sm:items-start">
 
-  <video
-    className="w-full max-w-[280px] rounded-[2rem] border border-white/10 shadow-2xl sm:max-w-[340px] md:max-w-[380px] lg:max-w-[420px]"
-    controls
-    muted
-    loop
-    playsInline
-    preload="none"
-    poster="/video_promocion3-poster-20261112.webp"
-    width="406"
-    height="720"
-  >
-    <source src="/video_promocion3-optimized.mp4" type="video/mp4" />
-    Tu navegador no soporta vídeo HTML5.
-  </video>
+  <HomeHeroVideo />
 
   <div className="w-full max-w-[420px] rounded-[2rem] border border-white/10 bg-white/10 p-4 shadow-2xl backdrop-blur">
     <div className="rounded-[1.5rem] bg-gradient-to-br from-zinc-800 via-zinc-900 to-emerald-950 p-5">
