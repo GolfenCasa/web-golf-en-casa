@@ -513,7 +513,7 @@ export default function LandingSimuladoresGolf() {
             </p>
 
             <div className="mt-6 grid gap-3 text-sm text-zinc-200 sm:grid-cols-3">
-              <MiniStat label="Proyectos publicados" value="4 instalaciones" highlighted />
+              <MiniStat label="Proyectos publicados" value="5 instalaciones" highlighted />
               <MiniStat label="Cobertura" value="Toda España" />
               <MiniStat label="Servicio" value="Llave en mano" />
             </div>
