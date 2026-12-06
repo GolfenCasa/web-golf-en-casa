@@ -1,7 +1,9 @@
 import { isGardenBudgetValid, GARDEN_BUDGET_NOTICE } from "../shared/garden-budget.js";
 import { normaliseMeasurementConsent } from "../shared/measurement-consent.js";
+import { OPENAI_ADS_NOTICE_VERSION } from "../shared/openai-ads-measurement.js";
 import { getSpaceMeasurementsError, normaliseSpaceMeasurements } from "../shared/space-measurements.js";
 import { toCrmSource } from "./_lib/crm-source.js";
+import { reportStudyConversion } from "./_lib/openai-ads-conversions.js";
 import {
   getAttributionSummaryRows,
   getCrmLeadAttributionFields,
@@ -67,6 +69,9 @@ export default async function handler(request, response) {
   }
 
   const measurementConsent = normaliseMeasurementConsent(body.measurementConsent);
+  const openAIAdsMeasurement = body.openAIAdsMeasurement;
+  const openAIAdsConsentGranted = openAIAdsMeasurement?.consentGranted === true &&
+    openAIAdsMeasurement.noticeVersion === OPENAI_ADS_NOTICE_VERSION;
   const spaceMeasurements = normaliseSpaceMeasurements(body);
   if (!spaceMeasurements.valid) {
     return response.status(400).json({
@@ -119,6 +124,9 @@ export default async function handler(request, response) {
     ["acceptedAt", consent.acceptedAt],
     ["policyVersion", consent.policyVersion],
   ];
+  if (openAIAdsConsentGranted) {
+    consentRows.push(["Aviso de medición de anuncios de OpenAI aceptado", OPENAI_ADS_NOTICE_VERSION]);
+  }
 
   const sourceLabel = [data.attribution.source, data.attribution.medium]
     .filter(Boolean)
@@ -222,6 +230,12 @@ export default async function handler(request, response) {
         .json({ ok: false, error: "Could not deliver lead email" });
     }
 
+    const adsConversion = reportStudyConversion({
+      consentGranted: openAIAdsConsentGranted,
+      clickReference: openAIAdsMeasurement?.clickReference,
+      leadReceiptId: resendData.id,
+    });
+
     // Sincroniza el lead con el CRM de Google Sheets.
     // El email es la fuente de seguridad: si el CRM falla, no perdemos el lead
     // ni mostramos un falso error al usuario después de haber recibido el correo.
@@ -294,6 +308,7 @@ export default async function handler(request, response) {
       console.error("Missing CRM_WEBHOOK_URL or CRM_WEBHOOK_SECRET");
     }
 
+    await adsConversion;
     return response.status(200).json({
       ok: true,
       id: resendData.id || null,

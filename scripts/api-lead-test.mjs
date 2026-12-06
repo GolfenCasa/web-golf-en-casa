@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { OPENAI_ADS_NOTICE_VERSION } from "../shared/openai-ads-measurement.js";
 
 const RESEND_URL = "https://api.resend.com/emails";
 const CRM_URL = "https://crm.test.invalid/lead";
+const CONVERSIONS_URL = "https://bzr.openai.com/v1/events?pid=test-pixel";
 const TEST_ENV = {
   RESEND_API_KEY: "re_test_local_only",
   CRM_WEBHOOK_URL: CRM_URL,
   CRM_WEBHOOK_SECRET: "crm_test_local_only",
   SIGNATURE_LEAD_TO: "leads.test@golfencasa.invalid",
   SIGNATURE_LEAD_FROM: "Aquí Golf Test <noreply@golfencasa.invalid>",
+  OPENAI_ADS_PIXEL_ID: "test-pixel",
+  OPENAI_ADS_CONVERSIONS_API_KEY: "test-conversions-only",
 };
 
 const originalEnvironment = new Map(
@@ -403,6 +407,78 @@ function successfulFetch({ url }) {
   if (url === CRM_URL) return jsonResponse(200, { ok: true, leadId: "crm-test-id" });
   return unexpectedFetch({ url });
 }
+
+test("viability-lead: registra conversiones confirmadas sin datos de contacto y respeta el permiso", async () => {
+  const endpoint = endpoints.find(({ name }) => name === "viability-lead");
+  const createBody = (clickReference) => ({
+    ...clone(endpoint.validBody),
+    openAIAdsMeasurement: {
+      consentGranted: true,
+      noticeVersion: OPENAI_ADS_NOTICE_VERSION,
+      clickReference,
+    },
+  });
+  const clickReference = "gAAAAAB_example_from_ad_click=";
+  const successfulConversionFetch = (call) => call.url === CONVERSIONS_URL
+    ? jsonResponse(200, {})
+    : successfulFetch(call);
+
+  const result = await invoke(endpoint, createBody(clickReference), successfulConversionFetch);
+  assertSuccessAfterEmail(result.response);
+  const adsCalls = result.calls.filter(({ url }) => url === CONVERSIONS_URL);
+  assert.equal(adsCalls.length, 1);
+  assert.equal(result.calls[0].url, RESEND_URL);
+  assert.equal(adsCalls[0].options.method, "POST");
+  assert.equal(adsCalls[0].options.headers.Authorization, "Bearer test-conversions-only");
+  const payload = parseRequestBody(adsCalls[0].options);
+  const [event] = payload.events;
+  assert.match(event.id, /^[a-f0-9]{64}$/);
+  assert.ok(Number.isInteger(event.timestamp_ms));
+  assert.deepEqual(payload, {
+    events: [{
+      id: event.id,
+      type: "lead_created",
+      timestamp_ms: event.timestamp_ms,
+      action_source: "web",
+      source_url: "https://aquigolf.es/instalacion-simuladores-golf",
+      opt_out: true,
+      data: { type: "customer_action" },
+      oppref: clickReference,
+    }],
+  });
+
+  for (const reference of [undefined, "preview_mock", endpoint.validBody.email, endpoint.validBody.phone]) {
+    const submission = createBody(reference);
+    if (reference === undefined) delete submission.openAIAdsMeasurement.clickReference;
+    const { response, calls } = await invoke(endpoint, submission, successfulConversionFetch);
+    assertSuccessAfterEmail(response);
+    const call = calls.find(({ url }) => url === CONVERSIONS_URL);
+    const [withoutReference] = parseRequestBody(call.options).events;
+    assert.equal(withoutReference.oppref, undefined);
+    assert.equal(withoutReference.id, event.id);
+  }
+
+  const denied = createBody(clickReference);
+  denied.openAIAdsMeasurement.consentGranted = false;
+  const outdated = createBody(clickReference);
+  outdated.openAIAdsMeasurement.noticeVersion = "outdated";
+  for (const body of [denied, outdated, { ...createBody(clickReference), companyWebsite: "bot" }]) {
+    const { response, calls } = await invoke(endpoint, body, successfulFetch);
+    assert.equal(response.statusCode, 200);
+    assert.ok(calls.every(({ url }) => url !== CONVERSIONS_URL));
+  }
+
+  const rejected = await invoke(endpoint, createBody(clickReference), (call) => (
+    call.url === RESEND_URL ? jsonResponse(502, {}) : unexpectedFetch(call)
+  ));
+  assert.equal(rejected.response.statusCode, 502);
+  assert.deepEqual(rejected.calls.map(({ url }) => url), [RESEND_URL]);
+
+  const adsUnavailable = await invoke(endpoint, createBody(clickReference), (call) => (
+    call.url === CONVERSIONS_URL ? jsonResponse(503, {}) : successfulFetch(call)
+  ));
+  assertSuccessAfterEmail(adsUnavailable.response);
+});
 
 for (const endpoint of endpoints) {
   test(`${endpoint.name}: exige altura, anchura y fondo aunque exista dimensions legacy`, async () => {
