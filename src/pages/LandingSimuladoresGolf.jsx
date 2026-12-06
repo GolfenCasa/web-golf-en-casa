@@ -8,6 +8,7 @@ import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
 import { toledoProjectPreview } from "../data/toledoProjectPreview.js";
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
+import { isOpenAIAdsClickReference, OPENAI_ADS_NOTICE_VERSION } from "../../shared/openai-ads-measurement.js";
 import { scheduleAbExposure } from "../lib/ab-experiment.js";
 import { enhancedConversionData } from "../lib/consent.js";
 import { normalizeSpanishLeadPhone } from "../lib/lead-phone.js";
@@ -230,6 +231,17 @@ export default function LandingSimuladoresGolf() {
     }
     const measurementConsent = captureFormMeasurementConsent(e.currentTarget, "es");
     if (submitState === "sending") return;
+    const openAIAdsConsentGranted = e.currentTarget.elements.openAIAdsMeasurementConsent?.checked === true;
+    let openAIAdsMeasurement;
+    if (openAIAdsConsentGranted) {
+      const clickReferences = new URLSearchParams(window.location.search).getAll("oppref");
+      const [clickReference] = clickReferences;
+      openAIAdsMeasurement = {
+        consentGranted: true,
+        noticeVersion: OPENAI_ADS_NOTICE_VERSION,
+        ...(clickReferences.length === 1 && isOpenAIAdsClickReference(clickReference) ? { clickReference } : {}),
+      };
+    }
     const phone = normalizeSpanishLeadPhone(form.phone);
     setSubmitState("sending");
     setSubmitError("");
@@ -242,6 +254,7 @@ export default function LandingSimuladoresGolf() {
           measurementConsent,
           ...form,
           phone,
+          openAIAdsMeasurement,
           companyWebsite: e.currentTarget.elements.companyWebsite?.value || "",
           privacyConsent:
             e.currentTarget.elements.privacyConsent?.checked === true,
@@ -1453,6 +1466,15 @@ Descubre si tu espacio es apto antes de invertir en material
               </span>
             </label>
 <MeasurementConsent className="text-zinc-300" />
+            <label className="mt-3 flex items-start gap-3 text-xs leading-5 text-zinc-300">
+              <input type="checkbox" name="openAIAdsMeasurementConsent" className="mt-1 shrink-0" />
+              <span>
+                Acepto que Aquí Golf comunique a OpenAI que he enviado esta solicitud y, si está disponible, la referencia del clic para medir sus anuncios. Es opcional.{" "}
+                <a className="underline" href="/politica-privacidad#medicion-publicitaria-openai">
+                  Más información
+                </a>
+              </span>
+            </label>
 
             <button
               type="submit"

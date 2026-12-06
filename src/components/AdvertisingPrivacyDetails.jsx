@@ -18,6 +18,23 @@ export default function AdvertisingPrivacyDetails({ english = false }) {
         <a className="underline" href="https://policies.google.com/privacy">Google</a>{' · '}
         <a className="underline" href="https://www.facebook.com/privacy/policy/">Meta</a>.
       </p>
+      <div id={english ? 'openai-ads-measurement' : 'medicion-publicitaria-openai'} className="space-y-2 scroll-mt-24">
+        <h3 className="text-lg font-semibold">{english ? 'Measurement of ads in ChatGPT' : 'Medición de anuncios en ChatGPT'}</h3>
+        <p>
+          {english
+            ? 'If you tick the separate optional OpenAI box on the feasibility study form, Aquí Golf sends OpenAI confirmation that your enquiry was submitted and the ad click reference if available. The event also includes the page where the enquiry was submitted, the time and an identifier for the event. This measurement excludes your name, contact details and form responses.'
+            : 'Si marcas la casilla opcional de OpenAI en el formulario de estudio de viabilidad, Aquí Golf comunica a OpenAI que has enviado la solicitud y, si está disponible, la referencia del clic en el anuncio. El evento incluye la página desde la que enviaste la solicitud, la hora y un identificador del evento. Esta medición excluye tu nombre, tus datos de contacto y lo que hayas escrito en el formulario.'}
+        </p>
+        <p>
+          {english
+            ? 'This choice is voluntary and leaving the box unticked does not affect your enquiry. You can withdraw permission by emailing '
+            : 'Esta elección es voluntaria. Dejar la casilla sin marcar no afecta a tu solicitud. Puedes retirar tu permiso escribiendo a '}
+          <a className="underline" href="mailto:info@aquigolf.es">info@aquigolf.es</a>.{' '}
+          <a className="underline" href="https://openai.com/policies/privacy-policy/">
+            {english ? 'OpenAI Privacy Policy' : 'Política de privacidad de OpenAI'}
+          </a>.
+        </p>
+      </div>
     </section>
   );
 }
