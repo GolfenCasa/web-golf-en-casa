@@ -1001,7 +1001,7 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
       </section>
 
       {/* CARRUSEL TECNOLOGÍAS */}
-      <section className="overflow-hidden border-b border-white/10 bg-zinc-950 py-10"
+      <section id="marcas" className="scroll-mt-24 overflow-hidden border-b border-white/10 bg-zinc-950 py-10"
         style={{ contentVisibility: "auto", containIntrinsicSize: "800px" }}
       >
         <div className="mx-auto max-w-7xl px-6">
@@ -1022,10 +1022,25 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
           </div>
         </div>
 
+        <div className="mx-auto mt-8 max-w-2xl px-6">
+          <div className="flex flex-col items-center gap-4 rounded-3xl bg-zinc-50 px-6 py-5 text-center sm:flex-row sm:justify-center sm:gap-6 sm:px-8 sm:text-left">
+            <img
+              src="/logos/benq-golf-distribuidor-autorizado.webp"
+              alt=""
+              width="384"
+              height="351"
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-28 shrink-0 sm:w-32"
+            />
+            <p className="max-w-sm text-lg font-bold leading-snug text-zinc-950 sm:text-xl">
+              Distribuidor autorizado de BenQ para simulación de golf
+            </p>
+          </div>
+        </div>
+
         <p className="mx-auto mt-6 max-w-4xl px-6 text-center text-xs leading-5 text-zinc-400">
-          Marcas mencionadas como tecnologías compatibles o habituales en
-          proyectos de simuladores. Aquí Golf no representa oficialmente a
-          estas marcas salvo indicación expresa.
+          Las demás marcas del carrusel se muestran como tecnologías compatibles o habituales en proyectos de simulación de golf.
         </p>
 
         <style>{`
