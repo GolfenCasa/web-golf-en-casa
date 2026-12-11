@@ -5,8 +5,49 @@ import { captureAttribution, readStoredAttribution, toLeadAttribution, attributi
 import { AB_MEASURED_KEY, saveMeasuredAbAssignment } from '../src/lib/ab-consent.js';
 import { AB_EXPERIMENT_NAME, serializeAbAssignment } from '../src/lib/ab-assignment.js';
 import { enhancedConversionData } from '../src/lib/consent.js';
+import { getOpenAIAdsMeasurement, initializeOpenAIAdsClickReference } from '../src/lib/openai-ads-click-reference.js';
+import { OPENAI_ADS_NOTICE_VERSION } from '../shared/openai-ads-measurement.js';
 
 after(() => { delete globalThis.window; delete globalThis.document; });
+
+test('la referencia de OpenAI sigue disponible tras navegar y solo sale con el consentimiento del formulario', () => {
+  const clickReference = 'OpprefQaCheck20261211_no_send';
+  const storage = new Map();
+  globalThis.window = {
+    __aquiGolfOpenAIAdsClickReference: clickReference,
+    location: {
+      href: `https://aquigolf.es/instalacion-simuladores-golf?utm_source=chatgpt&oppref=${clickReference}`,
+      hostname: 'aquigolf.es',
+    },
+    getCkyConsent: () => ({ isUserActionCompleted: true, categories: { analytics: true, advertisement: true } }),
+    localStorage: {
+      getItem: key => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key),
+    },
+  };
+  globalThis.document = { referrer: '' };
+  initializeOpenAIAdsClickReference();
+  assert.equal(window.__aquiGolfOpenAIAdsClickReference, undefined);
+  captureAttribution();
+
+  window.location.href = 'https://aquigolf.es/proyectos/simulador-golf-toledo';
+  window.location.href = 'https://aquigolf.es/instalacion-simuladores-golf#formulario';
+  const attribution = toLeadAttribution(undefined, {
+    conversionPage: `/instalacion-simuladores-golf?oppref=${clickReference}#formulario`,
+  });
+  assert.equal(attribution.landingPage, '/instalacion-simuladores-golf?utm_source=chatgpt');
+  assert.equal(attribution.conversionPage, '/instalacion-simuladores-golf#formulario');
+  assert.doesNotMatch(JSON.stringify([attribution, [...storage.values()]]), /oppref/i);
+
+  assert.equal(getOpenAIAdsMeasurement(false), undefined);
+  assert.equal(getOpenAIAdsMeasurement(undefined), undefined);
+  assert.deepEqual(getOpenAIAdsMeasurement(true), {
+    consentGranted: true,
+    noticeVersion: OPENAI_ADS_NOTICE_VERSION,
+    clickReference,
+  });
+});
 
 test('CMP ausente, aceptación parcial, retirada y envío con estado React antiguo', () => {
   const storage = new Map();

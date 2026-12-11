@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
 
     <script>
+      (function () {
+        const url = new URL(window.location.href);
+        const references = url.searchParams.getAll("oppref");
+        if (references.length === 0) return;
+
+        // Keep the click reference out of the URLs read by analytics tags.
+        url.searchParams.delete("oppref");
+        window.history.replaceState(window.history.state, "", url);
+        if (references.length === 1) window.__aquiGolfOpenAIAdsClickReference = references[0];
+      })();
+
       window.dataLayer = window.dataLayer || [];
       window.gtag =
         window.gtag ||

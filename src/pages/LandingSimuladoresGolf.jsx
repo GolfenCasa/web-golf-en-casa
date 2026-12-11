@@ -8,7 +8,7 @@ import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
 import { toledoProjectPreview } from "../data/toledoProjectPreview.js";
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
-import { isOpenAIAdsClickReference, OPENAI_ADS_NOTICE_VERSION } from "../../shared/openai-ads-measurement.js";
+import { getOpenAIAdsMeasurement } from "../lib/openai-ads-click-reference.js";
 import { scheduleAbExposure } from "../lib/ab-experiment.js";
 import { enhancedConversionData } from "../lib/consent.js";
 import { normalizeSpanishLeadPhone } from "../lib/lead-phone.js";
@@ -231,17 +231,9 @@ export default function LandingSimuladoresGolf() {
     }
     const measurementConsent = captureFormMeasurementConsent(e.currentTarget, "es");
     if (submitState === "sending") return;
-    const openAIAdsConsentGranted = e.currentTarget.elements.openAIAdsMeasurementConsent?.checked === true;
-    let openAIAdsMeasurement;
-    if (openAIAdsConsentGranted) {
-      const clickReferences = new URLSearchParams(window.location.search).getAll("oppref");
-      const [clickReference] = clickReferences;
-      openAIAdsMeasurement = {
-        consentGranted: true,
-        noticeVersion: OPENAI_ADS_NOTICE_VERSION,
-        ...(clickReferences.length === 1 && isOpenAIAdsClickReference(clickReference) ? { clickReference } : {}),
-      };
-    }
+    const openAIAdsMeasurement = getOpenAIAdsMeasurement(
+      e.currentTarget.elements.openAIAdsMeasurementConsent?.checked,
+    );
     const phone = normalizeSpanishLeadPhone(form.phone);
     setSubmitState("sending");
     setSubmitError("");

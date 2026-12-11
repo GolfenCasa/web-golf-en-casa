@@ -1,4 +1,11 @@
+import { stripQueryParameterFromUrl } from "./url-query.js";
+
 export const OPENAI_ADS_NOTICE_VERSION = "2026-12-06-v1";
+export const OPENAI_ADS_CLICK_REFERENCE_PARAM = "oppref";
+
+export function stripOpenAIAdsClickReferenceFromUrl(value) {
+  return stripQueryParameterFromUrl(value, OPENAI_ADS_CLICK_REFERENCE_PARAM);
+}
 
 export function isOpenAIAdsClickReference(value) {
   return (

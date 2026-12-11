@@ -1,10 +1,13 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import LandingSimuladoresGolf from "./pages/LandingSimuladoresGolf.jsx";
 import LandingSimuladoresGolfAds2 from "./pages/LandingSimuladoresGolfAds2.jsx";
 import ABLandingRouter from "./pages/ABLandingRouter.jsx";
 import { guideRoutes } from "./data/golfGuides.js";
+import { prerenderRoutes } from "./routeManifest.js";
+import { hasOpenAIAdsClickReference } from "./lib/openai-ads-click-reference.js";
+import { OPENAI_ADS_CLICK_REFERENCE_PARAM } from "../shared/openai-ads-measurement.js";
 
 const GolfSimulatorLanding = lazy(() => import("./App.jsx"));
 const LandingSignatureProjects = lazy(() => import("./pages/LandingSignatureProjects.jsx"));
@@ -37,6 +40,7 @@ const ProjectVillafrancaPage = lazy(() => import("./pages/ProjectPages.jsx").the
 export default function AppRouter() {
   return (
     <Suspense fallback={<PageLoader />}>
+      <OpenAIAdsNavigation />
       <DocumentDefaults />
       <HashNavigation />
       <Routes>
@@ -73,6 +77,39 @@ export default function AppRouter() {
       </Routes>
     </Suspense>
   );
+}
+
+function OpenAIAdsNavigation() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!hasOpenAIAdsClickReference()) return;
+
+    // Keep an ad visit in the same document while it follows public site links.
+    const handleClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0 ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+      const link = event.target instanceof Element && event.target.closest("a[href]");
+      if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("download") || link.relList.contains("external") ||
+          (link.target && link.target !== "_self") ||
+          link.getAttribute("href").startsWith("#")) return;
+
+      const url = new URL(link.href, window.location.href);
+      const pathname = url.pathname.replace(/\/$/, "") || "/";
+      if (url.origin !== window.location.origin || !prerenderRoutes.includes(pathname) ||
+          pathname.startsWith("/admin/") || url.searchParams.has(OPENAI_ADS_CLICK_REFERENCE_PARAM)) return;
+
+      event.preventDefault();
+      navigate(`${url.pathname}${url.search}${url.hash}`);
+      if (!url.hash) window.scrollTo({ top: 0, behavior: "instant" });
+    };
+
+    document.addEventListener("click", handleClick);
+    return () => document.removeEventListener("click", handleClick);
+  }, [navigate]);
+
+  return null;
 }
 
 function HashNavigation() {

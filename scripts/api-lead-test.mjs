@@ -783,20 +783,21 @@ test("formularios: un mensaje libre no ocupa la posición de la referencia A/B",
   assert.doesNotMatch(crm.message, /^Medidas del espacio: [^|\r\n]* \| Referencia A\/B:/);
 });
 
-test("viability-lead: elimina el ID de Meta de las notas y la atribución del formulario", async () => {
+test("viability-lead: elimina el ID de Meta y oppref de las notas y la atribución del formulario", async () => {
   const endpoint = endpoints.find(({ name }) => name === "viability-lead");
   const id = "120256425353750311";
+  const clickReference = "OpprefQaCheck20261211_no_send";
   const cleanConversionPage = "/estudio-simulador-golf?utm_source=meta&utm_content=video%20final#formulario";
   const touch = {
-    landingPage: `https://aquigolf.es/simulador-golf?meta_ad_id=${id}&utm_source=meta`,
-    referrer: `https://www.facebook.com/?utm_medium=paid_social&meta_ad_id=${id}`,
+    landingPage: `https://aquigolf.es/simulador-golf?oppref=${clickReference}&meta_ad_id=${id}&utm_source=meta`,
+    referrer: `https://www.facebook.com/?utm_medium=paid_social&meta_ad_id=${id}&oppref=${clickReference}`,
     metaAdId: id,
   };
   const body = clone(endpoint.validBody);
   body.attribution = {
     ...body.attribution,
     ...touch,
-    conversionPage: `/estudio-simulador-golf?utm_source=meta&meta_ad_id=${id}&utm_content=video%20final&meta%5Fad%5Fid=${id}#formulario`,
+    conversionPage: `/estudio-simulador-golf?utm_source=meta&meta_ad_id=${id}&utm_content=video%20final&meta%5Fad%5Fid=${id}&%6fppref=${clickReference}#formulario`,
     firstTouch: touch,
     lastTouch: touch,
   };
@@ -810,7 +811,7 @@ test("viability-lead: elimina el ID de Meta de las notas y la atribución del fo
   assert.equal(crm.attribution.conversionPage, cleanConversionPage);
   assert.equal(crm.attribution.landingPage, "https://aquigolf.es/simulador-golf?utm_source=meta");
   assert.equal(crm.attribution.referrer, "https://www.facebook.com/?utm_medium=paid_social");
-  assert.doesNotMatch(JSON.stringify([crm, email]), /120256425353750311|meta_ad_id|metaAdId/);
+  assert.doesNotMatch(JSON.stringify([crm, email]), /120256425353750311|meta_ad_id|metaAdId|oppref/i);
 });
 
 for (const endpoint of endpoints) {
