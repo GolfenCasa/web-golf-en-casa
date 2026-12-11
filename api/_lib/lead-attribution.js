@@ -1,5 +1,6 @@
 import { sanitizeAbAssignment, serializeAbAssignment } from "../../src/lib/ab-assignment.js";
 import { stripMetaAdIdFromUrl } from "../../shared/meta-ad-id.js";
+import { stripOpenAIAdsClickReferenceFromUrl } from "../../shared/openai-ads-measurement.js";
 import { prependSpaceMeasurementsToCrmNotes } from "./space-measurements-message.js";
 
 const FIELD_LIMITS = Object.freeze({
@@ -62,7 +63,7 @@ const sanitizeFields = (value, fields) => {
   return Object.fromEntries(
     fields.map((field) => {
       const fieldValue = URL_FIELDS.has(field)
-        ? stripMetaAdIdFromUrl(clean(input[field])).slice(0, FIELD_LIMITS[field])
+        ? stripOpenAIAdsClickReferenceFromUrl(stripMetaAdIdFromUrl(clean(input[field]))).slice(0, FIELD_LIMITS[field])
         : clean(input[field], FIELD_LIMITS[field]);
       return [field, field === "referrer" ? sanitiseAiReferrer(fieldValue) : fieldValue];
     }),

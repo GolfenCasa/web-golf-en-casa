@@ -12,6 +12,7 @@ import { appendCalendlyAssignment } from "./calendly-attribution.js";
 import { serializeAbAssignment } from "./ab-assignment.js";
 import { getMeasuredAbAssignment } from "./ab-experiment.js";
 import { META_AD_ID_PARAM, stripMetaAdIdFromUrl } from "../../shared/meta-ad-id.js";
+import { stripOpenAIAdsClickReferenceFromUrl } from "../../shared/openai-ads-measurement.js";
 
 export const ATTRIBUTION_STORAGE_KEY = "golf_en_casa_attribution_v1";
 export const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -287,8 +288,8 @@ export const detectAttributionTouch = ({
     gbraid: readSearchParam(params, "gbraid"),
     wbraid: readSearchParam(params, "wbraid"),
     msclkid: readSearchParam(params, "msclkid"),
-    landingPage: `${parsedUrl.pathname || "/"}${parsedUrl.search}`,
-    referrer: externalReferrer,
+    landingPage: stripOpenAIAdsClickReferenceFromUrl(`${parsedUrl.pathname || "/"}${parsedUrl.search}`),
+    referrer: stripOpenAIAdsClickReferenceFromUrl(externalReferrer),
     capturedAt: new Date(nowTimestamp(now)).toISOString(),
   };
 
@@ -334,8 +335,8 @@ const normaliseTouch = (value, { capturedAt = "" } = {}) => {
     gbraid: cleanText(input.gbraid),
     wbraid: cleanText(input.wbraid),
     msclkid: cleanText(input.msclkid),
-    landingPage: cleanText(input.landingPage, 1000),
-    referrer: sanitiseAiReferrer(cleanText(input.referrer, 2000)),
+    landingPage: cleanText(stripOpenAIAdsClickReferenceFromUrl(input.landingPage), 1000),
+    referrer: sanitiseAiReferrer(cleanText(stripOpenAIAdsClickReferenceFromUrl(input.referrer), 2000)),
     capturedAt: toIsoString(input.capturedAt || capturedAt),
   };
   return { ...touch, ...aiReferralFields({ ...touch, ai_referral: input.ai_referral }) };
@@ -515,7 +516,7 @@ export const toLeadAttribution = (
     term: touch.term,
     ...clickIds,
     landingPage: touch.landingPage,
-    conversionPage: cleanText(stripMetaAdIdFromUrl(conversionPage), 1000),
+    conversionPage: cleanText(stripOpenAIAdsClickReferenceFromUrl(stripMetaAdIdFromUrl(conversionPage)), 1000),
     referrer: touch.referrer,
     capturedAt: touch.capturedAt,
     firstTouch,

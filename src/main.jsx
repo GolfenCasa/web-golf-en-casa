@@ -5,7 +5,9 @@ import { HelmetProvider } from "react-helmet-async";
 import "./index.css";
 import AppRouter from "./AppRouter.jsx";
 import { observeAttributionConsent } from "./lib/attribution.js";
+import { initializeOpenAIAdsClickReference } from "./lib/openai-ads-click-reference.js";
 
+initializeOpenAIAdsClickReference();
 const stopObservingConsent = observeAttributionConsent();
 if (import.meta.hot) import.meta.hot.dispose(stopObservingConsent);
 
