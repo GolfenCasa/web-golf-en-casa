@@ -12,7 +12,7 @@
         // Keep the click reference out of the URLs read by analytics tags.
         url.searchParams.delete("oppref");
         window.history.replaceState(window.history.state, "", url);
-        if (references.length === 1) window.__aquiGolfOpenAIAdsClickReference = references[0];
+        window.__aquiGolfOpenAIAdsClickReference = references.length === 1 ? references[0] : null;
       })();
 
       window.dataLayer = window.dataLayer || [];

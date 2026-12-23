@@ -1060,3 +1060,56 @@ for (const endpoint of endpoints.filter(({ name }) => ["website-lead", "viabilit
     }
   });
 }
+
+test("OpenAI Ads: diagnósticos acotados, sin secretos, referencias ni datos de contacto", async () => {
+  const { reportStudyConversion } = await import("../api/_lib/openai-ads-conversions.js");
+  const originalFetch = globalThis.fetch;
+  const originalInfo = console.info;
+  const originalError = console.error;
+  const originalKey = process.env.OPENAI_ADS_CONVERSIONS_API_KEY;
+  const originalPixel = process.env.OPENAI_ADS_PIXEL_ID;
+  const messages = [];
+  let calls = 0;
+  const sensitiveReference = "PrivateFixtureReference_do_not_log";
+  const receipt = "private-receipt-test@example.invalid";
+  const input = { consentGranted: true, clickReference: sensitiveReference, leadReceiptId: receipt };
+  try {
+    console.info = (...args) => messages.push(args.join(" "));
+    console.error = (...args) => messages.push(args.join(" "));
+    globalThis.fetch = async () => { calls++; return jsonResponse(200, {}); };
+    await reportStudyConversion({ ...input, consentGranted: false });
+    await reportStudyConversion({ ...input, consentGranted: "true" });
+    assert.equal(calls, 0);
+    delete process.env.OPENAI_ADS_CONVERSIONS_API_KEY;
+    await reportStudyConversion(input);
+    assert.equal(calls, 0);
+    process.env.OPENAI_ADS_CONVERSIONS_API_KEY = "PRIVATE_MOCK_KEY";
+    process.env.OPENAI_ADS_PIXEL_ID = "PRIVATE_MOCK_PIXEL";
+    await reportStudyConversion({ ...input, leadReceiptId: undefined });
+    assert.equal(calls, 0);
+    await reportStudyConversion(input);
+    await reportStudyConversion({ ...input, clickReference: undefined });
+    assert.equal(calls, 2);
+    globalThis.fetch = async () => { calls++; return jsonResponse(403, { message: receipt }); };
+    await reportStudyConversion(input);
+    globalThis.fetch = async () => { calls++; throw new Error(receipt); };
+    await reportStudyConversion(input);
+    globalThis.fetch = async () => { calls++; throw new DOMException(receipt, "TimeoutError"); };
+    await reportStudyConversion(input);
+    const log = messages.join("\n");
+    for (const outcome of ["consent_not_granted", "configuration_missing", "receipt_missing", "http_ok", "http_rejected", "transport_error"]) {
+      assert.match(log, new RegExp(outcome));
+    }
+    assert.match(log, /"hasClickReference":true/);
+    assert.match(log, /"hasClickReference":false/);
+    assert.match(log, /"reason":"timeout"/);
+    assert.doesNotMatch(log, /private-receipt|PrivateFixtureReference|PRIVATE_MOCK_KEY|PRIVATE_MOCK_PIXEL|@|bzr\.openai\.com/);
+    assert.equal(calls, 5);
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.info = originalInfo;
+    console.error = originalError;
+    process.env.OPENAI_ADS_CONVERSIONS_API_KEY = originalKey;
+    process.env.OPENAI_ADS_PIXEL_ID = originalPixel;
+  }
+});
