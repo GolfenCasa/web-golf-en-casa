@@ -184,3 +184,107 @@ test('WhatsApp preserves the full Meta ad ID across navigation only with adverti
   window.location.href = 'https://aquigolf.es/estudio-simulador-golf?utm_source=meta&utm_medium=paid_social&meta_ad_id=%7B%7Bad.id%7D%7D';
   assert.doesNotMatch(message(), /ID de anuncio Meta:|\{\{ad\.id\}\}/);
 });
+
+test('OpenAI: recarga con permiso doble, caducidad y nueva elección; no persistir ni leer antes', async () => {
+  const ref = 'OpprefReloadFixture_only_mock_20261223';
+  const records = new Map();
+  let reads = 0, writes = 0, advertising = false, completed = true;
+  const listeners = new Map();
+  const storage = {
+    getItem: key => { reads++; return records.get(key) ?? null; },
+    setItem: (key, value) => { writes++; records.set(key, value); },
+    removeItem: key => records.delete(key),
+  };
+  let moduleSerial = 0;
+  async function load(reference, capture = false) {
+    globalThis.window = {
+      sessionStorage: storage,
+      getCkyConsent: () => ({ isUserActionCompleted: completed, categories: { advertisement: advertising } }),
+      ...(capture ? { __aquiGolfOpenAIAdsClickReference: reference } : {}),
+    };
+    globalThis.document = {
+      addEventListener: (event, fn) => listeners.set(event, fn),
+      removeEventListener: event => listeners.delete(event),
+    };
+    const m = await import(`../src/lib/openai-ads-click-reference.js?reload=${++moduleSerial}`);
+    m.initializeOpenAIAdsClickReference();
+    return m;
+  }
+  let m = await load(ref, true);
+  let stop = m.observeOpenAIAdsStorageConsent();
+  assert.equal(reads, 0); assert.equal(writes, 0);
+  assert.equal(m.getOpenAIAdsMeasurement(false), undefined);
+  // Form permission alone permits the memory-only event, not storage.
+  m.setOpenAIAdsFormConsent(true);
+  assert.equal(m.getOpenAIAdsMeasurement(true).clickReference, ref);
+  assert.equal(reads, 0); assert.equal(writes, 0);
+  // CookieYes subsequently grants storage while this same checkbox is checked.
+  advertising = true;
+  listeners.get('cookieyes_consent_update')();
+  assert.equal(writes, 1);
+  const stored = JSON.parse(records.get(m.OPENAI_ADS_SESSION_KEY));
+  assert.equal(stored.clickReference, ref);
+  stop();
+
+  // Full reload (fresh module) does not reuse stored permission or read the token
+  // until the visitor again ticks the optional checkbox.
+  m = await load();
+  const before = reads;
+  assert.equal(m.hasOpenAIAdsClickReference(), false);
+  assert.equal(m.getOpenAIAdsMeasurement(false), undefined);
+  stop = m.observeOpenAIAdsStorageConsent();
+  assert.equal(reads, before);
+  m.setOpenAIAdsFormConsent(true);
+  assert.equal(m.getOpenAIAdsMeasurement(true).clickReference, ref);
+  assert.equal(JSON.parse(records.get(m.OPENAI_ADS_SESSION_KEY)).expiresAt, stored.expiresAt);
+  // Even before the consent event fires, a withdrawn CMP permission cannot
+  // forward a previously persisted reference.
+  advertising = false;
+  assert.equal(m.getOpenAIAdsMeasurement(true).clickReference, undefined);
+  listeners.get('cookieyes_consent_update')();
+  assert.equal(records.size, 0);
+  assert.equal(m.hasOpenAIAdsClickReference(), false);
+  assert.equal(m.getOpenAIAdsMeasurement(true).clickReference, undefined);
+  stop();
+
+  advertising = true;
+  // Expired, wrong version and invalid records cannot be reused.
+  for (const invalid of [
+    {...stored, expiresAt: Date.now() - 1},
+    {...stored, expiresAt: Date.now() + 60 * 60 * 1000},
+    {...stored, noticeVersion: '2026-12-06-v1'},
+    {...stored, clickReference: 'bad'},
+  ]) {
+    records.set(m.OPENAI_ADS_SESSION_KEY, JSON.stringify(invalid));
+    m = await load();
+    m.setOpenAIAdsFormConsent(true);
+    assert.equal(m.getOpenAIAdsMeasurement(true).clickReference, undefined);
+    assert.equal(records.size, 0);
+  }
+  // An ambiguous new URL must not fall back to an older stored click.
+  records.set(m.OPENAI_ADS_SESSION_KEY, JSON.stringify(stored));
+  m = await load(null, true);
+  m.setOpenAIAdsFormConsent(true);
+  assert.equal(m.getOpenAIAdsMeasurement(true).clickReference, undefined);
+  assert.equal(records.size, 0);
+
+  m = await load(ref, true);
+  m.setOpenAIAdsFormConsent(true);
+  assert.equal(records.size, 1);
+  m.setOpenAIAdsFormConsent(false);
+  assert.equal(records.size, 0);
+  assert.equal(m.getOpenAIAdsMeasurement(false), undefined);
+  m = await load(ref, true);
+  m.setOpenAIAdsFormConsent(true);
+  m.clearOpenAIAdsClickReference();
+  assert.equal(records.size, 0);
+  assert.equal(m.hasOpenAIAdsClickReference(), false);
+
+  // A browser refusing storage must still allow lead submission.
+  m = await load(ref, true);
+  Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('blocked'); } });
+  assert.doesNotThrow(() => m.setOpenAIAdsFormConsent(true));
+  assert.equal(m.getOpenAIAdsMeasurement(true).clickReference, ref);
+  assert.doesNotThrow(() => m.clearOpenAIAdsClickReference());
+  assert.equal(listeners.size, 0);
+});

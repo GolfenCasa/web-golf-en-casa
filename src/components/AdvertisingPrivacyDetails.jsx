@@ -27,6 +27,11 @@ export default function AdvertisingPrivacyDetails({ english = false }) {
         </p>
         <p>
           {english
+            ? 'If you also consent to advertising storage, the click reference can be kept for up to 30 minutes in this browser tab, including page reloads. A new form always requires your explicit choice. Unchecking the OpenAI box, sending the enquiry or withdrawing advertising storage consent clears the stored reference. We do not store it in the general campaign attribution or send it to other measurement providers.'
+            : 'Si además aceptas el almacenamiento publicitario, la referencia del clic puede conservarse en esta pestaña del navegador durante un máximo de 30 minutos, incluso al recargar la página. Cada nuevo formulario requiere tu elección expresa. Desmarcar la casilla de OpenAI, enviar la solicitud o retirar el consentimiento de almacenamiento publicitario elimina la referencia guardada. No la guardamos en la atribución general de campañas ni la enviamos a otros proveedores de medición.'}
+        </p>
+        <p>
+          {english
             ? 'This choice is voluntary and leaving the box unticked does not affect your enquiry. You can withdraw permission by emailing '
             : 'Esta elección es voluntaria. Dejar la casilla sin marcar no afecta a tu solicitud. Puedes retirar tu permiso escribiendo a '}
           <a className="underline" href="mailto:info@aquigolf.es">info@aquigolf.es</a>.{' '}

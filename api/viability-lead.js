@@ -1,6 +1,6 @@
 import { isGardenBudgetValid, GARDEN_BUDGET_NOTICE } from "../shared/garden-budget.js";
 import { normaliseMeasurementConsent } from "../shared/measurement-consent.js";
-import { OPENAI_ADS_NOTICE_VERSION } from "../shared/openai-ads-measurement.js";
+import { isOpenAIAdsMeasurementNotice } from "../shared/openai-ads-measurement.js";
 import { getSpaceMeasurementsError, normaliseSpaceMeasurements } from "../shared/space-measurements.js";
 import { toCrmSource } from "./_lib/crm-source.js";
 import { reportStudyConversion } from "./_lib/openai-ads-conversions.js";
@@ -71,7 +71,7 @@ export default async function handler(request, response) {
   const measurementConsent = normaliseMeasurementConsent(body.measurementConsent);
   const openAIAdsMeasurement = body.openAIAdsMeasurement;
   const openAIAdsConsentGranted = openAIAdsMeasurement?.consentGranted === true &&
-    openAIAdsMeasurement.noticeVersion === OPENAI_ADS_NOTICE_VERSION;
+    isOpenAIAdsMeasurementNotice(openAIAdsMeasurement.noticeVersion);
   const spaceMeasurements = normaliseSpaceMeasurements(body);
   if (!spaceMeasurements.valid) {
     return response.status(400).json({
@@ -125,7 +125,7 @@ export default async function handler(request, response) {
     ["policyVersion", consent.policyVersion],
   ];
   if (openAIAdsConsentGranted) {
-    consentRows.push(["Aviso de medición de anuncios de OpenAI aceptado", OPENAI_ADS_NOTICE_VERSION]);
+    consentRows.push(["Aviso de medición de anuncios de OpenAI aceptado", openAIAdsMeasurement.noticeVersion]);
   }
 
   const sourceLabel = [data.attribution.source, data.attribution.medium]
