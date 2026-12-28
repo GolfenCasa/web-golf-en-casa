@@ -8,7 +8,7 @@ export const projectorGroups = [
     id: "full-hd",
     title: "Full HD",
     models: [
-      { model: "LH600ST+", resolution: fullHD, throwRatio: "0,69–0,83", lumens: 3000, light: "4LED" },
+      { model: "LH600ST+", resolution: fullHD, throwRatio: "0,69–0,83", lumens: 3000, light: "LED" },
       { model: "LH830ST", resolution: fullHD, throwRatio: "0,496", lumens: 4000, light: "Láser" },
       { model: "LH835ST", alias: "AH700ST", resolution: fullHD, throwRatio: "0,69–0,83", lumens: 4000, light: "Láser" },
       { model: "LH850ST", alias: "AH500ST", resolution: fullHD, throwRatio: "0,499", lumens: 4000, light: "Láser" },
