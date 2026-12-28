@@ -5,7 +5,7 @@ import { EMPTY_SPACE_MEASUREMENTS, getSpaceMeasurementsError } from "../../share
 import GardenBudgetNotice from "../components/GardenBudgetNotice.jsx";
 import { ubriqueProjectPhotos, landingProjectImageSizes } from "../data/ubriqueProjectPhotos.js";
 import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
-import { toledoProjectPreview } from "../data/toledoProjectPreview.js";
+import { featuredProjects, projectCities } from "../data/projectPreviews.js";
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
 import { scheduleAbExposure } from "../lib/ab-experiment.js";
@@ -511,7 +511,7 @@ export default function LandingSimuladoresGolfAds2() {
         </div>
       </section>
 
-      <section id="proyectos" className="bg-white px-4 py-16 text-zinc-950 sm:px-6 lg:px-8">
+      <section id="proyectos" className="scroll-mt-10 bg-white px-4 py-16 text-zinc-950 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <p className="font-bold uppercase tracking-[0.22em] text-emerald-700">
@@ -521,21 +521,24 @@ export default function LandingSimuladoresGolfAds2() {
               Espacios reales transformados en simuladores listos para jugar
             </h2>
             <p className="mt-5 text-lg leading-8 text-zinc-600">
-              Conoce instalaciones realizadas en Toledo, Villafranca de los Barros, Ubrique, Écija y Jerez. Cada proyecto parte de un espacio, un presupuesto y un uso distintos. Consulta las fotografías y compara el antes y después donde está disponible.
+              Conoce instalaciones realizadas en {projectCities}. Cada proyecto parte de un espacio, un presupuesto y un uso distintos. Consulta las fotografías y compara el antes y después donde está disponible.
             </p>
           </div>
 
           <div className="mt-12 grid gap-7 lg:grid-cols-2">
-            <ProjectCard
-              title={toledoProjectPreview.title}
-              location={toledoProjectPreview.location}
-              after={toledoProjectPreview.after}
-              afterAlt={toledoProjectPreview.afterAlt}
-              srcSet={toledoProjectPreview.afterSrcSet}
-              sizes={landingProjectImageSizes}
-              path={toledoProjectPreview.path}
-              description={toledoProjectPreview.description}
-            />
+            {featuredProjects.map((project) => (
+              <ProjectCard
+                key={project.path}
+                title={project.title}
+                location={project.location}
+                after={project.after}
+                afterAlt={project.afterAlt}
+                srcSet={project.afterSrcSet}
+                sizes={landingProjectImageSizes}
+                path={project.path}
+                description={project.description}
+              />
+            ))}
             <ProjectCard
               title="Simulador a medida con tecnología 4K"
               location="Villafranca de los Barros, Badajoz"

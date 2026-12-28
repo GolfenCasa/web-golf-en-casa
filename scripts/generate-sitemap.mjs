@@ -8,10 +8,10 @@ const updatedRoutes = new Set([
   "/",
   "/instalacion-simuladores-golf",
   "/proyectos",
-  "/proyectos/simulador-golf-toledo",
+  "/proyectos/simulador-golf-madrid",
   "/sobre-aqui-golf",
 ]);
-const updatedDate = "2026-11-28";
+const updatedDate = "2026-12-08";
 const alternates = [
   ["es", "https://aquigolf.es/signature"],
   ["en", "https://aquigolf.es/en/signature"],

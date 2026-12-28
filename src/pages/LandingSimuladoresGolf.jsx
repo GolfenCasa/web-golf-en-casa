@@ -5,7 +5,7 @@ import { EMPTY_SPACE_MEASUREMENTS, getSpaceMeasurementsError } from "../../share
 import GardenBudgetNotice from "../components/GardenBudgetNotice.jsx";
 import { ubriqueProjectPhotos, landingProjectImageSizes } from "../data/ubriqueProjectPhotos.js";
 import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
-import { toledoProjectPreview } from "../data/toledoProjectPreview.js";
+import { featuredProjects, projectCities, projectPreviews } from "../data/projectPreviews.js";
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
 import { clearOpenAIAdsClickReference, getOpenAIAdsMeasurement, leaveOpenAIAdsForm, setOpenAIAdsFormConsent } from "../lib/openai-ads-click-reference.js";
@@ -523,7 +523,7 @@ export default function LandingSimuladoresGolf() {
             </p>
 
             <div className="mt-6 grid gap-3 text-sm text-zinc-200 sm:grid-cols-3">
-              <MiniStat label="Proyectos publicados" value="5 instalaciones" highlighted />
+              <MiniStat label="Proyectos publicados" value={`${projectPreviews.length} instalaciones`} highlighted />
               <MiniStat label="Cobertura" value="Toda España" />
               <MiniStat label="Servicio" value="Llave en mano" />
             </div>
@@ -883,7 +883,7 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
       </section>
 
       {/* INSTALACIONES REALES */}
-      <section id="proyectos" className="bg-white px-4 py-20 text-zinc-950 sm:px-6 lg:px-8"
+      <section id="proyectos" className="scroll-mt-14 bg-white px-4 py-20 text-zinc-950 sm:px-6 lg:px-8"
         style={{ contentVisibility: "auto", containIntrinsicSize: "800px" }}
       >
         <div className="mx-auto max-w-7xl">
@@ -897,22 +897,25 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
             </h2>
 
             <p className="mt-5 text-lg leading-8 text-zinc-600">
-              Instalaciones realizadas en Toledo, Villafranca de los Barros, Ubrique, Écija y Jerez. Consulta las
+              Instalaciones realizadas en {projectCities}. Consulta las
               fotografías de cada proyecto y compara el antes y después donde está disponible.
             </p>
           </div>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            <ProjectCard
-              title={toledoProjectPreview.title}
-              location={toledoProjectPreview.location}
-              after={toledoProjectPreview.after}
-              afterAlt={toledoProjectPreview.afterAlt}
-              srcSet={toledoProjectPreview.afterSrcSet}
-              sizes={landingProjectImageSizes}
-              path={toledoProjectPreview.path}
-              description={toledoProjectPreview.description}
-            />
+            {featuredProjects.map((project) => (
+              <ProjectCard
+                key={project.path}
+                title={project.title}
+                location={project.location}
+                after={project.after}
+                afterAlt={project.afterAlt}
+                srcSet={project.afterSrcSet}
+                sizes={landingProjectImageSizes}
+                path={project.path}
+                description={project.description}
+              />
+            ))}
             <ProjectCard
               title="Simulador a medida con tecnología 4K"
               location="Villafranca de los Barros, Badajoz"
@@ -962,7 +965,7 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
               Realizamos proyectos a medida para clientes particulares, academias y negocios indoor. Podemos desplazarnos y estudiar instalaciones en toda España.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              {["Toledo", "Villafranca de los Barros", "Badajoz", "Sevilla", "Cádiz", "Jerez", "Ubrique", "Sotogrande", "Málaga", "Marbella", "Madrid", "Toda España"].map((city) => (
+              {["Madrid", "Toledo", "Villafranca de los Barros", "Badajoz", "Sevilla", "Cádiz", "Jerez", "Ubrique", "Sotogrande", "Málaga", "Marbella", "Toda España"].map((city) => (
                 <CityPill key={city} city={city} />
               ))}
             </div>

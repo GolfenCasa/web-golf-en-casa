@@ -1,4 +1,5 @@
 import { guideRoutes } from "./data/golfGuides.js";
+import { projectRoutes } from "./data/projectPreviews.js";
 
 export const prerenderRoutes = [
   "/",
@@ -21,11 +22,7 @@ export const prerenderRoutes = [
   "/simulador-golf-jardin",
   "/simulador-golf-negocio",
   "/proyectos",
-  "/proyectos/simulador-golf-toledo",
-  "/proyectos/simulador-golf-villafranca-de-los-barros",
-  "/proyectos/simulador-golf-ecija",
-  "/proyectos/simulador-golf-jerez",
-  "/proyectos/simulador-golf-ubrique",
+  ...projectRoutes,
   "/admin/enlaces",
   "/sobre-aqui-golf",
   "/guias-simuladores-golf",
@@ -44,11 +41,7 @@ export const indexableRoutes = [
   "/simulador-golf-jardin",
   "/simulador-golf-negocio",
   "/proyectos",
-  "/proyectos/simulador-golf-toledo",
-  "/proyectos/simulador-golf-villafranca-de-los-barros",
-  "/proyectos/simulador-golf-ecija",
-  "/proyectos/simulador-golf-jerez",
-  "/proyectos/simulador-golf-ubrique",
+  ...projectRoutes,
   "/sobre-aqui-golf",
   "/guias-simuladores-golf",
   ...guideRoutes,
