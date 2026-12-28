@@ -76,6 +76,18 @@ for (const [variant, random] of [['control', 0.2], ['landing_2', 0.8]]) {
   });
 }
 
+for (const [random, expected] of [[0, 'control'], [0.499999, 'control'], [0.5, 'landing_2'], [0.999999, 'landing_2']]) {
+  test(`50/50 split: ${random} routes to ${expected} without losing campaign or hash`, t => {
+    const f = fixture(t, random);
+    f.setConsent('granted'); f.route(); f.tick();
+    assert.equal(f.destination(), `${AB_VARIANTS[expected].path}?utm_source=test#estudio`);
+    f.exposure(expected); f.tick();
+    assert.equal(getMeasuredAbAssignment().variant, expected);
+    assert.equal(window.dataLayer.length, 1);
+    assert.equal(window.dataLayer[0].landing_version, AB_VARIANTS[expected].landingVersion);
+  });
+}
+
 test('returning visitor: delayed CMP does not erase or rerandomize saved variant', t => {
   const f = fixture(t, 0.1);
   f.local.set(AB_VARIANT_KEY, JSON.stringify({ variant: 'landing_2', expiresAt: Date.now() + 100000 }));
@@ -203,7 +215,7 @@ test('consented pending exposure survives reload; sent marker prevents another s
   window.location.pathname = AB_VARIANTS.control.path;
   f.session.set(AB_PENDING_KEY, JSON.stringify({
     experimentName: 'landing_control_vs_landing_2', variant: 'control',
-    landingVersion: 'landing_control_v1', createdAt: Date.now(), sentAt: null,
+    landingVersion: AB_VARIANTS.control.landingVersion, createdAt: Date.now(), sentAt: null,
   }));
   f.exposure('control'); f.tick();
   assert.equal(window.dataLayer.length, 1);

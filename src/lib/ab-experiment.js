@@ -7,8 +7,8 @@ import { AB_EXPERIMENT_NAME } from './ab-assignment.js';
 export { AB_EXPERIMENT_NAME };
 export { readMeasuredAbAssignment as getMeasuredAbAssignment } from './ab-consent.js';
 export const AB_VARIANTS = {
-  control: { path: '/instalacion-simuladores-golf', landingVersion: 'landing_control_v1' },
-  landing_2: { path: '/estudio-simulador-golf', landingVersion: 'landing_2_clarity_v1' },
+  control: { path: '/instalacion-simuladores-golf', landingVersion: 'landing_control_v2' },
+  landing_2: { path: '/estudio-simulador-golf', landingVersion: 'landing_2_clarity_v2' },
 };
 const MAX_AGE = 10 * 60 * 1000;
 const CONSENT_EVENTS = ['cookieyes_banner_load', 'cookieyes_banner_loaded', 'cookieyes_consent_update'];

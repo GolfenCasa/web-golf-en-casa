@@ -32,7 +32,7 @@ const COPY = {
   },
 };
 
-export default function SpaceMeasurements({ values, setValues, language = "es", appearance = "light", className = "" }) {
+export default function SpaceMeasurements({ values, setValues, language = "es", appearance = "light", className = "", unknownFirst = false }) {
   const id = useId();
   const inputs = useRef({});
   const [invalidFields, setInvalidFields] = useState({});
@@ -60,11 +60,24 @@ export default function SpaceMeasurements({ values, setValues, language = "es", 
     }));
   };
 
+  const unknownOption = (
+    <label htmlFor={`${id}-unknown`} className={`flex cursor-pointer items-center gap-3 text-sm font-medium ${unknownFirst
+      ? `min-h-11 rounded-xl border px-3 ${dark ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-200" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`
+      : "mt-4"}`}>
+      <input id={`${id}-unknown`} name="dimensionsUnknown" type="checkbox" checked={unknown} onChange={toggleUnknown} className="h-5 w-5 shrink-0 accent-emerald-700" />
+      {copy.unknown}
+    </label>
+  );
+  const hideFields = unknownFirst && unknown;
+
   return (
     <fieldset className={`min-w-0 rounded-2xl border p-4 ${dark ? "border-white/15 bg-white/5 text-white" : "border-zinc-200 bg-white text-zinc-900"} ${className}`} aria-describedby={`${id}-help`}>
       <legend className="px-1 text-sm font-semibold">{copy.title}</legend>
-      <p id={`${id}-help`} className={`mb-4 text-xs leading-5 ${helpClass}`}>{copy.help}</p>
-      <div className="grid grid-cols-3 gap-3">
+      {unknownFirst && unknownOption}
+      <p id={`${id}-help`} role={hideFields ? "status" : undefined} className={`text-xs leading-5 ${helpClass} ${unknownFirst ? "mt-3" : "mb-4"} ${unknownFirst && !hideFields ? "mb-2" : ""}`}>
+        {hideFields ? copy.planning : copy.help}
+      </p>
+      <div className={hideFields ? "hidden" : "grid grid-cols-3 gap-3"}>
         {copy.fields.map(([name, label, placeholder, errorLabel]) => {
           const error = !unknown && invalidFields[name] ? fieldError(values[name], errorLabel) : "";
           return (
@@ -106,11 +119,8 @@ export default function SpaceMeasurements({ values, setValues, language = "es", 
           );
         })}
       </div>
-      <label htmlFor={`${id}-unknown`} className="mt-4 flex cursor-pointer items-center gap-3 text-sm font-medium">
-        <input id={`${id}-unknown`} name="dimensionsUnknown" type="checkbox" checked={unknown} onChange={toggleUnknown} className="h-5 w-5 shrink-0 accent-emerald-700" />
-        {copy.unknown}
-      </label>
-      {unknown && <p role="status" className={`mt-3 text-xs leading-5 ${helpClass}`}>{copy.planning}</p>}
+      {!unknownFirst && unknownOption}
+      {!unknownFirst && unknown && <p role="status" className={`mt-3 text-xs leading-5 ${helpClass}`}>{copy.planning}</p>}
     </fieldset>
   );
 }
