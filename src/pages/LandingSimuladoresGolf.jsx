@@ -1,6 +1,8 @@
 import { updateLeadForm, isGardenBudgetValid, GARDEN_BUDGET_NOTICE } from "../../shared/garden-budget.js";
 import LeadBudgetOptions from "../components/LeadBudgetOptions.jsx";
 import SpaceMeasurements from "../components/SpaceMeasurements.jsx";
+import { ContinueStudyButton, StudyFormProgress } from "../components/StudyFormSteps.jsx";
+import { useStudyInView } from "../lib/use-study-in-view.js";
 import { EMPTY_SPACE_MEASUREMENTS, getSpaceMeasurementsError } from "../../shared/space-measurements.js";
 import GardenBudgetNotice from "../components/GardenBudgetNotice.jsx";
 import { ubriqueProjectPhotos, landingProjectImageSizes } from "../data/ubriqueProjectPhotos.js";
@@ -9,7 +11,7 @@ import { featuredProjects, projectCities, projectPreviews } from "../data/projec
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
 import { clearOpenAIAdsClickReference, getOpenAIAdsMeasurement, leaveOpenAIAdsForm, setOpenAIAdsFormConsent } from "../lib/openai-ads-click-reference.js";
-import { scheduleAbExposure } from "../lib/ab-experiment.js";
+import { AB_VARIANTS, scheduleAbExposure } from "../lib/ab-experiment.js";
 import { enhancedConversionData } from "../lib/consent.js";
 import { normalizeSpanishLeadPhone } from "../lib/lead-phone.js";
 import { getEntityGraph } from "../lib/site-schema.js";
@@ -23,6 +25,9 @@ import {
   MessageCircle,
   ShieldCheck,
   ArrowRight,
+  ArrowLeft,
+  ArrowDown,
+  ChevronDown,
   Home,
   Building2,
   Trophy,
@@ -62,10 +67,12 @@ import {
 
 const WHATSAPP_PHONE = "34678107234";
 const CALENDLY_URL = "https://calendly.com/simuladores-aquigolf/30min";
-const EMAIL = "info@aquigolf.es";
+const studyInputClass = "mt-2 block w-full min-w-0 rounded-xl border border-white/10 bg-white px-3 py-3 text-base font-normal text-zinc-950 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-400";
 
-const attributionEventData = (attribution) =>
-  getAttributionEventData(attribution, { landingFallback: "" });
+const attributionEventData = (attribution) => ({
+  ...getAttributionEventData(attribution, { landingFallback: "" }),
+  landing_version: AB_VARIANTS.control.landingVersion,
+});
 
 const buildCalendlyUrl = (attribution) =>
   appendAttributionToUrl(CALENDLY_URL, attribution);
@@ -104,6 +111,8 @@ const testimonials = [
 
 
 export default function LandingSimuladoresGolf() {
+  const studyInView = useStudyInView("formulario");
+  const [step, setStep] = useState(1);
   const [attribution, setAttribution] = useState(EMPTY_ATTRIBUTION);
   const [submitState, setSubmitState] = useState("idle");
   const [submitError, setSubmitError] = useState("");
@@ -135,7 +144,7 @@ export default function LandingSimuladoresGolf() {
   useEffect(() => {
     return scheduleAbExposure({
       expectedVariant: "control",
-      landingVersion: "landing_control_v1",
+      landingVersion: AB_VARIANTS.control.landingVersion,
     });
   }, []);
 
@@ -218,8 +227,13 @@ export default function LandingSimuladoresGolf() {
     }, prepared.attribution);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const changeStep = (next) => {
+    setStep(next);
+    setSubmitState("idle");
+    setSubmitError("");
+  };
+
+  const continueToContact = () => {
     const dimensionsError = getSpaceMeasurementsError(form);
     if (dimensionsError) {
       setSubmitState("error");
@@ -229,6 +243,20 @@ export default function LandingSimuladoresGolf() {
     if (!isGardenBudgetValid(form)) {
       setSubmitState("error");
       setSubmitError(GARDEN_BUDGET_NOTICE);
+      return;
+    }
+    changeStep(2);
+    pushDataLayer("form_step_completed", "formulario", {
+      form_step: 1,
+      project_type: form.projectType,
+      budget_range: form.budget,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (step === 1) {
+      continueToContact();
       return;
     }
     const measurementConsent = captureFormMeasurementConsent(e.currentTarget, "es");
@@ -426,7 +454,7 @@ export default function LandingSimuladoresGolf() {
         rel="noreferrer"
         aria-label="Contactar por WhatsApp"
         onClick={(event) => trackWhatsAppClick(event, "floating_button")}
-        className="fixed bottom-5 right-5 z-[999] flex h-14 w-14 items-center justify-center rounded-full bg-green-700 text-3xl text-white shadow-2xl transition hover:scale-110 hover:bg-green-600"
+        className={`fixed bottom-5 right-5 z-[999] h-14 w-14 items-center justify-center rounded-full bg-green-700 text-3xl text-white shadow-2xl transition hover:scale-110 hover:bg-green-600 ${studyInView ? "hidden 2xl:flex" : "flex"}`}
       >
         <FaWhatsapp />
       </a>
@@ -523,7 +551,17 @@ export default function LandingSimuladoresGolf() {
             </p>
 
             <div className="mt-6 grid gap-3 text-sm text-zinc-200 sm:grid-cols-3">
-              <MiniStat label="Proyectos publicados" value={`${projectPreviews.length} instalaciones`} highlighted />
+              <a
+                href="#proyectos"
+                onClick={() => pushDataLayer("click_ver_proyectos", "hero")}
+                className="group flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 transition hover:bg-emerald-400/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
+              >
+                <span>
+                  <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-emerald-300">Ver proyectos</span>
+                  <strong className="mt-1 block text-lg leading-6 text-white">{projectPreviews.length} instalaciones</strong>
+                </span>
+                <ArrowDown aria-hidden="true" className="h-5 w-5 shrink-0 text-emerald-300 motion-safe:transition-transform motion-safe:group-hover:translate-y-1" />
+              </a>
               <MiniStat label="Cobertura" value="Toda España" />
               <MiniStat label="Servicio" value="Llave en mano" />
             </div>
@@ -883,7 +921,7 @@ Estudio inicial gratuito y sin compromiso. Revisamos medidas, fotos y objetivo d
       </section>
 
       {/* INSTALACIONES REALES */}
-      <section id="proyectos" className="scroll-mt-14 bg-white px-4 py-20 text-zinc-950 sm:px-6 lg:px-8"
+      <section id="proyectos" className="scroll-mt-24 bg-white px-4 py-10 text-zinc-950 sm:px-6 lg:px-8 lg:py-20"
         style={{ contentVisibility: "auto", containIntrinsicSize: "800px" }}
       >
         <div className="mx-auto max-w-7xl">
@@ -1276,27 +1314,158 @@ Experiencias de clientes que necesitaban resolver dudas de espacio, tecnología 
       {/* FORMULARIO */}
       <section
         id="formulario"
-        className="scroll-mt-24 bg-zinc-950 px-4 py-20 text-white sm:px-6 lg:px-8"
-      
+        className="scroll-mt-24 bg-zinc-950 px-4 py-8 text-white sm:px-6 lg:px-8 lg:py-20"
         style={{ contentVisibility: "auto", containIntrinsicSize: "800px" }}
       >
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="mx-auto grid max-w-7xl items-start gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-10">
           <div>
-            <p className="font-semibold uppercase tracking-[0.25em] text-emerald-300">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald-300">
               Estudio gratuito de viabilidad
             </p>
-
-            <h2 className="mt-3 text-4xl font-black md:text-5xl">
-Descubre si tu espacio es apto antes de invertir en material
+            <h2 className="mt-2 text-3xl font-black md:text-4xl">
+              ¿Cabe un simulador en tu espacio?
             </h2>
-
-            <p className="mt-5 text-lg leading-8 text-zinc-300">
-              Rellena estos datos básicos y realizaremos una primera revisión técnica gratuita.
-              Analizaremos la viabilidad del espacio, los posibles condicionantes, el rango de
-              inversión y la tecnología que mejor puede encajar.
+            <p className="mt-3 leading-6 text-zinc-300">
+              Te orientamos sobre las medidas, la tecnología y el presupuesto que encajan con tu proyecto.
             </p>
+          </div>
 
-            <div className="mt-8 space-y-4 text-zinc-300">
+          {submitState === "success" ? (
+            <div role="status" aria-live="polite" aria-atomic="true" className="lg:col-start-2 lg:row-start-1 lg:row-span-2 rounded-[2rem] border border-emerald-400/20 bg-emerald-400/10 p-8 shadow-2xl">
+              <CheckCircle2 className="h-12 w-12 text-emerald-300" />
+              <p className="mt-6 font-semibold uppercase tracking-[0.22em] text-emerald-300">Solicitud recibida</p>
+              <h3 className="mt-3 text-3xl font-black text-white sm:text-4xl">Gracias. Ya tenemos los datos de tu proyecto.</h3>
+              <p className="mt-5 max-w-xl text-base leading-7 text-zinc-300">Te contactaremos para revisar tu espacio y orientarte sobre el presupuesto y los siguientes pasos.</p>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleSubmit}
+              aria-labelledby="study-step"
+              className="min-w-0 rounded-[2rem] border border-white/10 bg-white/[0.04] p-4 shadow-2xl sm:p-6 lg:col-start-2 lg:row-start-1 lg:row-span-2"
+            >
+              <input type="text" name="companyWebsite" tabIndex="-1" autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-px w-px opacity-0" />
+              <StudyFormProgress as="h3" step={step} title={step === 1 ? "Tu proyecto" : "Tus datos de contacto"} />
+
+              <fieldset disabled={step !== 1} hidden={step !== 1} className="min-w-0">
+                <div className="mb-5 grid gap-4 md:grid-cols-2">
+                  <label className="min-w-0 text-sm font-semibold">
+                    Tipo de instalación
+                    <select id="projectType" name="projectType" value={form.projectType} onChange={handleChange} required className={studyInputClass}>
+                      <option value="">Elige el espacio</option>
+                      <option>Vivienda particular</option>
+                      <option>Golf Studio en jardín</option>
+                      <option>Academia / club</option>
+                      <option>Negocio indoor</option>
+                      <option>Otro</option>
+                    </select>
+                  </label>
+                  <label className="min-w-0 text-sm font-semibold">
+                    Presupuesto aproximado
+                    <select id="budget" name="budget" value={form.budget} onChange={handleChange} required className={studyInputClass}>
+                      <option value="">Elige un rango</option>
+                      <LeadBudgetOptions projectType={form.projectType} allowUnknown />
+                    </select>
+                  </label>
+                  <GardenBudgetNotice projectType={form.projectType} />
+                  <SpaceMeasurements values={form} setValues={setForm} appearance="dark" unknownFirst className="col-span-full" />
+                </div>
+                <ContinueStudyButton onContinue={continueToContact} />
+                <p className="mt-3 text-center text-xs text-zinc-300">En el siguiente paso podrás dejar tus datos de contacto.</p>
+              </fieldset>
+
+              <fieldset disabled={step !== 2 || submitState === "sending"} hidden={step !== 2} className="min-w-0">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="min-w-0 text-sm font-semibold">
+                    Nombre
+                    <input id="name" name="name" type="text" autoComplete="name" required value={form.name} onChange={handleChange} className={studyInputClass} />
+                  </label>
+                  <label className="min-w-0 text-sm font-semibold">
+                    Teléfono
+                    <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required value={form.phone} onChange={handleChange} className={studyInputClass} />
+                  </label>
+                  <label className="min-w-0 text-sm font-semibold">
+                    Correo electrónico
+                    <input id="email" name="email" type="email" autoComplete="email" required value={form.email} onChange={handleChange} className={studyInputClass} />
+                  </label>
+                  <label className="min-w-0 text-sm font-semibold">
+                    ¿Cómo nos has conocido?
+                    <select id="sourceDeclared" name="sourceDeclared" value={form.sourceDeclared} onChange={handleChange} required className={studyInputClass}>
+                      <option value="">Elige una opción</option>
+                      <option>Google</option>
+                      <option>Instagram / Facebook</option>
+                      <option>YouTube</option>
+                      <option>Recomendación</option>
+                      <option>Ya conocía Aquí Golf</option>
+                      <option>Otro</option>
+                      <option>No sabe / No recuerda</option>
+                    </select>
+                  </label>
+                </div>
+                <details className="group mt-3 border-b border-white/10">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-emerald-300">
+                    Ciudad y otros detalles (opcional)
+                    <ChevronDown aria-hidden="true" className="h-5 w-5 group-open:rotate-180" />
+                  </summary>
+                  <label className="block text-sm font-semibold">
+                    Ciudad o provincia
+                    <input id="city" name="city" type="text" autoComplete="address-level2" value={form.city} onChange={handleChange} className={studyInputClass} />
+                  </label>
+                  <label className="mb-4 mt-3 block text-sm font-semibold">
+                    Información adicional sobre el proyecto
+                    <textarea id="message" name="message" rows="3" placeholder="Cuéntanos qué quieres montar o qué material tienes" value={form.message} onChange={handleChange} className={studyInputClass} />
+                  </label>
+                </details>
+
+                <label htmlFor="privacyConsent" className="mt-4 flex items-start gap-3 text-sm text-zinc-300">
+                  <input id="privacyConsent" name="privacyConsent" type="checkbox" required className="mt-1 accent-emerald-700" />
+                  <span>
+                    He leído y acepto la{" "}
+                    <a href="/politica-privacidad" className="text-emerald-300 underline">Política de Privacidad</a>.
+                  </span>
+                </label>
+                <MeasurementConsent className="text-zinc-300" />
+                <label className="mt-3 flex items-start gap-3 text-xs leading-5 text-zinc-300">
+                  <input
+                    type="checkbox"
+                    name="openAIAdsMeasurementConsent"
+                    checked={openAIAdsConsent}
+                    onChange={(event) => {
+                      const granted = event.target.checked;
+                      setOpenAIAdsConsent(granted);
+                      setOpenAIAdsFormConsent(granted);
+                    }}
+                    className="mt-1 shrink-0"
+                  />
+                  <span>
+                    Acepto que Aquí Golf comunique a OpenAI que he enviado esta solicitud y, si está disponible, la referencia del clic para medir sus anuncios. Si además acepto el almacenamiento publicitario, la referencia podrá conservarse en esta pestaña durante un máximo de 30 minutos. Es opcional.{" "}
+                    <a className="underline" href="/politica-privacidad#medicion-publicitaria-openai">
+                      Más información
+                    </a>
+                  </span>
+                </label>
+
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="submit"
+                    disabled={submitState === "sending"}
+                    className="inline-flex flex-1 items-center justify-center rounded-2xl bg-emerald-400 px-4 py-4 font-bold text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {submitState === "sending" ? "Enviando..." : "Solicitar estudio gratuito"}
+                    {submitState !== "sending" && <ArrowRight aria-hidden="true" className="ml-2 h-5 w-5" />}
+                  </button>
+                  <button type="button" onClick={() => changeStep(1)} className="inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold text-zinc-200 hover:text-white">
+                    <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Atrás
+                  </button>
+                </div>
+              </fieldset>
+              {submitState === "error" && (
+                <p role="alert" className="mt-4 rounded-2xl border border-red-400/20 bg-red-400/10 p-4 text-sm leading-6 text-red-200">{submitError}</p>
+              )}
+            </form>
+          )}
+
+          <div>
+            <div className="space-y-4 text-zinc-300">
               <Benefit text="Revisión de altura, ancho, fondo y zona de swing" />
               <Benefit text="Orientación de presupuesto y nivel de acabado" />
               <Benefit text="Recomendación inicial de tecnología compatible" />
@@ -1312,214 +1481,6 @@ Descubre si tu espacio es apto antes de invertir en material
               </div>
             </div>
           </div>
-
-          {submitState === "success" ? (
-            <div role="status" aria-live="polite" aria-atomic="true" className="rounded-[2rem] border border-emerald-400/20 bg-emerald-400/10 p-8 shadow-2xl">
-              <CheckCircle2 className="h-12 w-12 text-emerald-300" />
-              <p className="mt-6 font-semibold uppercase tracking-[0.22em] text-emerald-300">Solicitud recibida</p>
-              <h3 className="mt-3 text-3xl font-black text-white sm:text-4xl">Gracias. Ya tenemos los datos de tu proyecto.</h3>
-              <p className="mt-5 max-w-xl text-base leading-7 text-zinc-300">Revisaremos personalmente las medidas, el tipo de instalación y el presupuesto indicado. Nos pondremos en contacto contigo para darte una primera orientación sobre la viabilidad y los siguientes pasos.</p>
-            </div>
-          ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 shadow-2xl"
-          >
-            <input type="text" name="companyWebsite" tabIndex="-1" autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-px w-px opacity-0" />
-            <label className="mb-4 flex items-start gap-3 text-xs leading-5 text-zinc-300">
-              <input
-                type="checkbox"
-                name="openAIAdsMeasurementConsent"
-                checked={openAIAdsConsent}
-                onChange={(event) => {
-                  const granted = event.target.checked;
-                  setOpenAIAdsConsent(granted);
-                  setOpenAIAdsFormConsent(granted);
-                }}
-                className="mt-1 shrink-0"
-              />
-              <span>
-                Acepto que Aquí Golf comunique a OpenAI que he enviado esta solicitud y, si está disponible, la referencia del clic para medir sus anuncios. Si además acepto el almacenamiento publicitario, la referencia podrá conservarse en esta pestaña durante un máximo de 30 minutos. Es opcional.{" "}
-                <a className="underline" href="/politica-privacidad#medicion-publicitaria-openai">
-                  Más información
-                </a>
-              </span>
-            </label>
-            <div className="grid gap-4 md:grid-cols-2">
-              <label htmlFor="name" className="sr-only">
-                Nombre
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                aria-label="Nombre"
-                value={form.name}
-                onChange={handleChange}
-                required
-                placeholder="Nombre"
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
-              />
-
-              <label htmlFor="email" className="sr-only">
-                Correo electrónico
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                aria-label="Correo electrónico"
-                value={form.email}
-                onChange={handleChange}
-                required
-                placeholder="Email"
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
-              />
-
-              <label htmlFor="phone" className="sr-only">
-                Teléfono
-              </label>
-              <input
-                id="phone"
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                aria-label="Teléfono"
-                value={form.phone}
-                onChange={handleChange}
-                required
-                placeholder="Teléfono"
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
-              />
-
-              <label htmlFor="city" className="sr-only">
-                Ciudad o provincia
-              </label>
-              <input
-                id="city"
-                name="city"
-                type="text"
-                autoComplete="address-level2"
-                aria-label="Ciudad o provincia"
-                value={form.city}
-                onChange={handleChange}
-                placeholder="Ciudad / provincia"
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
-              />
-
-              <label htmlFor="projectType" className="sr-only">
-                Tipo de instalación
-              </label>
-              <select
-                id="projectType"
-                name="projectType"
-                aria-label="Tipo de instalación"
-                value={form.projectType}
-                onChange={handleChange}
-                required
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
-              >
-                <option value="">Tipo de instalación</option>
-                <option>Vivienda particular</option>
-                <option>Golf Studio en jardín</option>
-                <option>Academia / club</option>
-                <option>Negocio indoor</option>
-                <option>Otro</option>
-              </select>
-              <GardenBudgetNotice projectType={form.projectType} />
-
-              <label htmlFor="budget" className="sr-only">
-                Presupuesto aproximado
-              </label>
-              <select
-                id="budget"
-                name="budget"
-                aria-label="Presupuesto aproximado"
-                value={form.budget}
-                onChange={handleChange}
-                required
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
-              >
-                <option value="">Presupuesto aproximado</option>
-                <LeadBudgetOptions projectType={form.projectType} />
-              </select>
-
-              <SpaceMeasurements values={form} setValues={setForm} appearance="dark" className="md:col-span-2" />
-
-              <label htmlFor="sourceDeclared" className="sr-only">
-                ¿Cómo nos has conocido?
-              </label>
-              <select
-                id="sourceDeclared"
-                name="sourceDeclared"
-                aria-label="¿Cómo nos has conocido?"
-                value={form.sourceDeclared}
-                onChange={handleChange}
-                required
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500 md:col-span-2"
-              >
-                <option value="">¿Cómo nos has conocido?</option>
-                <option>Google</option>
-                <option>Instagram / Facebook</option>
-                <option>YouTube</option>
-                <option>Recomendación</option>
-                <option>Ya conocía Aquí Golf</option>
-                <option>Otro</option>
-                <option>No sabe / No recuerda</option>
-              </select>
-
-              <label htmlFor="message" className="sr-only">
-                Información adicional sobre el proyecto
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                aria-label="Información adicional sobre el proyecto"
-                value={form.message}
-                onChange={handleChange}
-                rows="5"
-                placeholder="Cuéntanos qué quieres montar, dudas principales o material que ya tienes"
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500 md:col-span-2"
-              />
-            </div>
-
-            <label htmlFor="privacyConsent" className="mt-4 flex items-start gap-3 text-sm text-zinc-300">
-              <input id="privacyConsent" name="privacyConsent" type="checkbox" required className="mt-1" />
-              <span>
-                He leído y acepto la{" "}
-                <a
-                  href="/politica-privacidad"
-                  className="text-emerald-300 underline"
-                >
-                  Política de Privacidad
-                </a>
-                .
-              </span>
-            </label>
-<MeasurementConsent className="text-zinc-300" />
-
-
-            <button
-              type="submit"
-              disabled={submitState === "sending"}
-              className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-emerald-500 px-6 py-4 font-bold text-zinc-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitState === "sending" ? "Enviando..." : "Solicitar estudio gratuito"}
-              {submitState !== "sending" && <ArrowRight className="ml-2 h-5 w-5" />}
-            </button>
-
-            {submitState === "error" && (
-              <p role="alert" aria-live="assertive" aria-atomic="true" className="mt-4 rounded-2xl border border-red-400/20 bg-red-400/10 p-4 text-sm leading-6 text-red-200">{submitError}</p>
-            )}
-
-            <p className="mt-4 text-center text-xs text-zinc-400">
-              También puedes enviar fotos o medidas directamente por WhatsApp.
-            </p>
-          </form>
-          )}
         </div>
       </section>
 
@@ -1911,22 +1872,10 @@ function HeroVideo() {
   );
 }
 
-function MiniStat({ label, value, highlighted = false }) {
+function MiniStat({ label, value }) {
   return (
-    <div
-      className={`min-w-0 rounded-2xl border px-4 py-3 ${
-        highlighted
-          ? "border-emerald-400/20 bg-emerald-400/10"
-          : "border-white/10 bg-white/5"
-      }`}
-    >
-      <span
-        className={`block text-xs uppercase tracking-[0.2em] ${
-          highlighted ? "text-emerald-300" : "text-zinc-400"
-        }`}
-      >
-        {label}
-      </span>
+    <div className="min-w-0 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+      <span className="block text-xs uppercase tracking-[0.2em] text-zinc-400">{label}</span>
       <strong className="mt-1 block text-lg leading-6 text-white">{value}</strong>
     </div>
   );

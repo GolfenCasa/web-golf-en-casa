@@ -1,24 +1,27 @@
-import { updateLeadForm, isGardenBudgetValid, GARDEN_BUDGET_NOTICE } from "../../shared/garden-budget.js";
+import { updateLeadForm, isGardenBudgetValid, isGardenProject, GARDEN_BUDGET_NOTICE } from "../../shared/garden-budget.js";
 import LeadBudgetOptions from "../components/LeadBudgetOptions.jsx";
 import SpaceMeasurements from "../components/SpaceMeasurements.jsx";
+import { ContinueStudyButton, StudyFormProgress } from "../components/StudyFormSteps.jsx";
+import { useStudyInView } from "../lib/use-study-in-view.js";
 import { EMPTY_SPACE_MEASUREMENTS, getSpaceMeasurementsError } from "../../shared/space-measurements.js";
 import GardenBudgetNotice from "../components/GardenBudgetNotice.jsx";
 import { ubriqueProjectPhotos, landingProjectImageSizes } from "../data/ubriqueProjectPhotos.js";
 import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
+import { madridProjectPreview } from "../data/madridProjectPreview.js";
 import { featuredProjects, projectCities } from "../data/projectPreviews.js";
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
-import { scheduleAbExposure } from "../lib/ab-experiment.js";
+import { AB_VARIANTS, scheduleAbExposure } from "../lib/ab-experiment.js";
 import { enhancedConversionData } from "../lib/consent.js";
 import { normalizeSpanishLeadPhone } from "../lib/lead-phone.js";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   Building2,
   CalendarDays,
   CheckCircle2,
   ChevronLeft,
-  ChevronRight,
   CircleCheckBig,
   Clock3,
   Euro,
@@ -62,7 +65,8 @@ import {
 
 const WHATSAPP_PHONE = "34678107234";
 const CALENDLY_URL = "https://calendly.com/simuladores-aquigolf/30min";
-const LANDING_VERSION = "landing_2_clarity_v1";
+const LANDING_VERSION = AB_VARIANTS.landing_2.landingVersion;
+const HOME_PRICE_RANGE = "6.000–10.000 €";
 
 const getCurrentPage = () => {
   return getCurrentBrowserPath({
@@ -158,6 +162,7 @@ const faqItems = [
 
 
 export default function LandingSimuladoresGolfAds2() {
+  const studyInView = useStudyInView("estudio");
   const [step, setStep] = useState(1);
   const [attribution, setAttribution] = useState(EMPTY_ATTRIBUTION);
   const [submitState, setSubmitState] = useState("idle");
@@ -390,7 +395,7 @@ export default function LandingSimuladoresGolfAds2() {
         rel="noreferrer"
         aria-label="Enviar medidas por WhatsApp"
         onClick={(event) => trackWhatsAppClick(event, "floating_button")}
-        className="fixed bottom-5 right-5 z-[999] flex h-14 w-14 items-center justify-center rounded-full bg-green-700 text-3xl text-white shadow-2xl transition hover:scale-110 hover:bg-green-600"
+        className={`fixed bottom-5 right-5 z-[999] h-14 w-14 items-center justify-center rounded-full bg-green-700 text-3xl text-white shadow-2xl transition hover:scale-110 hover:bg-green-600 ${studyInView ? "hidden 2xl:flex" : "flex"}`}
       >
         <FaWhatsapp />
       </a>
@@ -411,11 +416,23 @@ export default function LandingSimuladoresGolfAds2() {
             </div>
           </a>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden items-center gap-2 text-sm text-zinc-300 md:flex">
               <ShieldCheck className="h-4 w-4 text-emerald-300" />
               Estudio inicial gratuito
             </span>
+            {studyInView && (
+              <a
+                href={whatsappUrls.floating_button}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Enviar medidas por WhatsApp"
+                onClick={(event) => trackWhatsAppClick(event, "floating_button")}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-700 text-2xl text-white hover:bg-green-600 2xl:hidden"
+              >
+                <FaWhatsapp />
+              </a>
+            )}
             <a
               href="#estudio"
               onClick={() => pushDataLayer("click_solicitar_presupuesto", "header")}
@@ -485,10 +502,11 @@ export default function LandingSimuladoresGolfAds2() {
             </div>
           </div>
 
-          <div id="estudio" className="scroll-mt-20">
+          <div id="estudio" className="min-w-0 scroll-mt-20">
             <LeadForm
               step={step}
               setStep={setStep}
+              onContinue={moveToStepTwo}
               form={form}
               setForm={setForm}
               handleChange={handleChange}
@@ -842,7 +860,7 @@ export default function LandingSimuladoresGolfAds2() {
               <PriceCard
                 featured
                 title="Home"
-                price="6.000–10.000 €"
+                price={HOME_PRICE_RANGE}
                 text="La opción más habitual para viviendas y uso frecuente."
               />
               <PriceCard
@@ -1014,6 +1032,7 @@ export default function LandingSimuladoresGolfAds2() {
 function LeadForm({
   step,
   setStep,
+  onContinue,
   form,
   setForm,
   handleChange,
@@ -1051,6 +1070,7 @@ function LeadForm({
   return (
     <form
       onSubmit={handleSubmit}
+      aria-labelledby="study-step"
       className="rounded-[1.5rem] border border-white/10 bg-zinc-900/95 p-5 shadow-2xl shadow-black/40 sm:rounded-[2rem] sm:p-7"
     >
       <input
@@ -1061,73 +1081,85 @@ function LeadForm({
         aria-hidden="true"
         className="hidden"
       />
-      <div className="flex items-start justify-between gap-5">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-300">
-            Estudio gratuito de viabilidad
-          </p>
-          <h2 className="mt-2 text-2xl font-black sm:text-3xl">
-            Comprueba la viabilidad de tu espacio
-          </h2>
-        </div>
-        <div className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-zinc-300">
-          Paso {step} de 2
-        </div>
-      </div>
+      <StudyFormProgress step={step} title={step === 1 ? "Estudio gratuito" : "Tus datos de contacto"} />
 
-      <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
-        <div
-          className="h-full rounded-full bg-emerald-400 transition-all duration-300"
-          style={{ width: step === 1 ? "50%" : "100%" }}
-        />
-      </div>
-
-      {step === 1 ? (
-        <div className="mt-6 space-y-4">
-          <FieldLabel htmlFor="projectType" text="¿Dónde quieres instalarlo?" />
-          <select
-            id="projectType"
-            name="projectType"
-            value={form.projectType}
-            onChange={handleChange}
-            required
-            className="w-full rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
+      <fieldset disabled={step !== 1} hidden={step !== 1} className="min-w-0">
+        <div className="space-y-4">
+          <a
+            href={madridProjectPreview.path}
+            target="_blank"
+            rel="noopener"
+            className="group flex items-center gap-3 rounded-xl text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300"
           >
-            <option value="">Selecciona una opción</option>
-            <option>Vivienda particular</option>
-            <option>Garaje / sótano</option>
-            <option>Golf Studio en jardín</option>
-            <option>Academia / club</option>
-            <option>Negocio indoor</option>
-            <option>Otro</option>
-          </select>
+            <img
+              src={madridProjectPreview.after}
+              srcSet={madridProjectPreview.afterSrcSet}
+              sizes="(min-width: 640px) 96px, 80px"
+              width="80"
+              height="60"
+              alt=""
+              decoding="async"
+              className="h-15 w-20 shrink-0 rounded-xl object-cover sm:h-18 sm:w-24"
+            />
+            <span>
+              <span className="block font-bold">{madridProjectPreview.location} · Golf y cine en 4K</span>
+              <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 group-hover:underline sm:text-sm">
+                Ver el antes y el después
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span className="sr-only"> (se abre en otra pestaña)</span>
+              </span>
+            </span>
+          </a>
+          <div>
+            <FieldLabel htmlFor="projectType" text="¿Dónde quieres instalarlo?" />
+            <select
+              id="projectType"
+              name="projectType"
+              value={form.projectType}
+              onChange={handleChange}
+              required
+              className="mt-2 w-full rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
+            >
+              <option value="">Selecciona una opción</option>
+              <option>Vivienda particular</option>
+              <option>Garaje / sótano</option>
+              <option>Golf Studio en jardín</option>
+              <option>Academia / club</option>
+              <option>Negocio indoor</option>
+              <option>Otro</option>
+            </select>
+          </div>
           <GardenBudgetNotice projectType={form.projectType} />
 
-          <SpaceMeasurements values={form} setValues={setForm} appearance="dark" />
+          <SpaceMeasurements values={form} setValues={setForm} appearance="dark" unknownFirst />
 
-          <FieldLabel htmlFor="budget" text="Rango de inversión previsto" />
-          <select
-            id="budget"
-            name="budget"
-            value={form.budget}
-            onChange={handleChange}
-            required
-            className="w-full rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
-          >
-            <option value="">Selecciona un rango</option>
-            <LeadBudgetOptions projectType={form.projectType} allowUnknown />
-          </select>
+          <div>
+            <FieldLabel htmlFor="budget" text="Rango de inversión previsto" />
+            {!isGardenProject(form.projectType) && (
+              <p id="budget-hint" className="mt-1 text-sm leading-5 text-zinc-300">
+                La opción Home para viviendas suele costar{" "}
+                <strong className="whitespace-nowrap text-emerald-300">{HOME_PRICE_RANGE}</strong>.
+              </p>
+            )}
+            <select
+              id="budget"
+              name="budget"
+              value={form.budget}
+              onChange={handleChange}
+              aria-describedby={isGardenProject(form.projectType) ? undefined : "budget-hint"}
+              required
+              className="mt-2 w-full rounded-2xl border border-white/10 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-emerald-500"
+            >
+              <option value="">Selecciona un rango</option>
+              <LeadBudgetOptions projectType={form.projectType} allowUnknown />
+            </select>
+          </div>
 
-          <button
-            type="submit"
-            className="inline-flex w-full items-center justify-center rounded-2xl bg-emerald-400 px-6 py-4 font-black text-zinc-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Continuar
-            <ChevronRight className="ml-2 h-5 w-5" />
-          </button>
+          <ContinueStudyButton onContinue={onContinue} />
         </div>
-      ) : (
-        <div className="mt-6 space-y-4">
+      </fieldset>
+      <fieldset disabled={step !== 2 || submitState === "sending"} hidden={step !== 2} className="min-w-0">
+        <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <FieldLabel htmlFor="name" text="Nombre" />
@@ -1185,12 +1217,13 @@ function LeadForm({
               </a>.
             </span>
           </label>
-<MeasurementConsent className="text-zinc-300" />
+          <MeasurementConsent className="text-zinc-300" />
 
           <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
             <button
               type="button"
               onClick={() => setStep(1)}
+              disabled={submitState === "sending"}
               className="inline-flex items-center justify-center rounded-2xl border border-white/15 px-5 py-4 font-bold transition hover:bg-white/5"
             >
               <ChevronLeft className="mr-1 h-5 w-5" />
@@ -1206,7 +1239,7 @@ function LeadForm({
             </button>
           </div>
         </div>
-      )}
+      </fieldset>
 
       {submitState === "error" && submitError && (
         <div
