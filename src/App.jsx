@@ -572,7 +572,7 @@ export default function GolfSimulatorLanding() {
         Contacto
       </a>
 
-      <a href="#tienda-amazon"
+      <a href="#tienda"
       onClick={() => setMenuOpen(false)}
       className="block px-5 py-3 text-sm text-zinc-200 transition hover:bg-white/10 hover:text-white">
   Tienda
@@ -640,7 +640,7 @@ export default function GolfSimulatorLanding() {
   <a href="#contacto" className="transition hover:text-white">
     Contacto
   </a>
-  <a href="#tienda-amazon" className="transition hover:text-white">
+  <a href="#tienda" className="transition hover:text-white">
   Tienda
 </a>
 </nav>
@@ -813,67 +813,74 @@ export default function GolfSimulatorLanding() {
           </div>
         </section>
 
-<section id="tienda-amazon" className="bg-zinc-950 px-4 py-20 sm:px-6 lg:px-8">
-  <div className="mx-auto max-w-7xl">
-    <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-zinc-900 via-zinc-950 to-emerald-950 p-6 shadow-2xl sm:p-8 lg:p-10">
-      <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-emerald-400">
-            Tienda recomendada
-          </p>
-
-          <h2 className="mt-4 text-3xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">
-            Material recomendado para montar y mejorar tu simulador de golf
-          </h2>
-
-          <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-300 sm:text-lg">
-            He preparado una selección de productos de golf, accesorios, material de entrenamiento y componentes útiles para simuladores indoor. Una forma sencilla de encontrar artículos que recomiendo para mejorar tu espacio de práctica en casa.
-          </p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a
-              href={amazonStoreUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center rounded-2xl bg-emerald-500 px-6 py-4 text-base font-bold text-zinc-950 transition hover:bg-emerald-400 sm:w-auto"
-            >
-              Ver tienda de Amazon
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </a>
-
-            <a
-              href="#contacto"
-              className="inline-flex w-full items-center justify-center rounded-2xl border border-white/20 bg-white/5 px-6 py-4 text-base font-semibold text-white transition hover:bg-white/10 sm:w-auto"
-            >
-              Pedir recomendación personalizada
-            </a>
-          </div>
-        </div>
-
-        <div className="rounded-[2rem] border border-white/10 bg-white/10 p-5 backdrop-blur">
-          <div className="grid gap-4">
-            {[
-              'Accesorios para simuladores',
-              'Material de entrenamiento',
-              'Bolas, tees y alfombrillas',
-              'Tecnología y componentes útiles',
-            ].map((item) => (
-              <div
-                key={item}
-                className="flex items-center gap-3 rounded-2xl bg-black/20 p-4 text-sm text-zinc-200 sm:text-base"
-              >
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
-                <span>{item}</span>
+        <section id="tienda" aria-label="Tienda" className="bg-zinc-950 px-4 pt-20 pb-8 sm:px-6 lg:px-8 lg:pt-12">
+          <div className="mx-auto grid max-w-7xl gap-5">
+            <div className="grid items-center gap-6 overflow-hidden rounded-[2rem] bg-linear-to-br from-white via-emerald-50 to-emerald-100 p-6 text-zinc-950 sm:p-9 md:grid-cols-[1.15fr_1fr] lg:p-12">
+              <div>
+                <p className="pr-10 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-emerald-800 sm:pr-0 sm:text-xs sm:tracking-[0.2em]">
+                  <span className="hidden sm:inline">Tienda · </span>Distribuidor autorizado
+                </p>
+                <h2 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-balance sm:text-4xl lg:text-5xl">
+                  Proyectores <span className="text-emerald-700">BenQ</span> para tu simulador de golf
+                </h2>
+                <p className="mt-4 max-w-xl leading-relaxed text-pretty text-zinc-700 lg:text-lg">
+                  Te ayudamos a elegir el proyector según el tamaño de tu pantalla, la distancia de proyección y la luz de la sala.
+                </p>
+                <a
+                  href="/proyectores-benq"
+                  className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-800 px-3 py-3.5 text-center text-sm font-bold text-white transition hover:bg-emerald-900 sm:w-auto sm:gap-3 sm:px-6 sm:text-base"
+                >
+                  Ver todos los modelos BenQ
+                  <ArrowRight className="hidden size-5 shrink-0 min-[350px]:block" aria-hidden="true" />
+                </a>
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="relative mx-auto w-full max-w-md pt-8 md:pt-14">
+                <img
+                  src="/proyectores-benq/ak900st.webp"
+                  alt="Proyector BenQ AK900ST de tiro corto"
+                  width="1000"
+                  height="509"
+                  loading="lazy"
+                  className="w-[91%]"
+                />
+                <img
+                  src="/logos/benq-golf-distribuidor-autorizado.webp"
+                  alt="Aquí Golf, distribuidor autorizado de BenQ para simulación de golf"
+                  width="384"
+                  height="351"
+                  loading="lazy"
+                  className="absolute top-0 right-0 w-[29%] drop-shadow-md"
+                />
+              </div>
+            </div>
 
-      </div>
-    </div>
-  </div>
-</section>
+            <div id="tienda-amazon" className="grid scroll-mt-4 items-center gap-6 rounded-[2rem] border border-white/10 bg-linear-to-br from-zinc-900 via-zinc-950 to-emerald-950 p-6 text-white sm:p-9 lg:grid-cols-[1fr_auto] lg:gap-12 lg:px-12">
+              <div className="pr-10 sm:pr-0">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Tienda de Amazon</p>
+                <h2 className="mt-3 text-2xl font-black tracking-tight text-balance sm:text-3xl">
+                  Material y accesorios recomendados
+                </h2>
+                <p className="mt-3 max-w-2xl leading-relaxed text-zinc-300">
+                  Nuestra selección de bolas, tees, alfombrillas, material de entrenamiento y componentes para montar o mejorar tu simulador.
+                </p>
+              </div>
+              <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap lg:flex-col">
+                <a
+                  href={amazonStoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-400 px-6 py-3.5 font-bold text-zinc-950 transition hover:bg-emerald-300 sm:w-auto lg:w-full"
+                >
+                  Ver tienda de Amazon
+                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </a>
+                <a href="#contacto" className="px-3 py-3 text-center text-sm font-semibold text-zinc-200 hover:text-emerald-300">
+                  Pedir recomendación personalizada
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
 
 
 

@@ -6,12 +6,9 @@ const previous = await readFile(sitemapPath, "utf8");
 const previousDates = new Map([...previous.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(([,url,date]) => [url,date]));
 const updatedRoutes = new Set([
   "/",
-  "/instalacion-simuladores-golf",
-  "/proyectos",
-  "/proyectos/simulador-golf-madrid",
-  "/sobre-aqui-golf",
+  "/proyectores-benq",
 ]);
-const updatedDate = "2026-12-08";
+const updatedDate = "2026-12-28";
 const alternates = [
   ["es", "https://aquigolf.es/signature"],
   ["en", "https://aquigolf.es/en/signature"],

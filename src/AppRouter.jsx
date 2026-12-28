@@ -19,6 +19,7 @@ const AvisoLegal = lazy(() => import("./pages/AvisoLegal.jsx"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad.jsx"));
 const PoliticaCookies = lazy(() => import("./pages/PoliticaCookies.jsx"));
 const PrimeDayAmazonGolfEnCasa = lazy(() => import("./pages/PrimeDayAmazonGolfEnCasa.jsx"));
+const BenqProjectors = lazy(() => import("./pages/BenqProjectors.jsx"));
 const GolfEnCasaCARE = lazy(() => import("./pages/GolfEnCasaCARE.jsx"));
 const LinkManager = lazy(() => import("./pages/LinkManager.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
@@ -55,6 +56,7 @@ export default function AppRouter() {
         <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
         <Route path="/politica-cookies" element={<PoliticaCookies />} />
         <Route path="/prime-day-amazon" element={<PrimeDayAmazonGolfEnCasa />} />
+        <Route path="/proyectores-benq" element={<BenqProjectors />} />
         <Route path="/en/privacy-policy" element={<PrivacyPolicyEN />} />
         <Route path="/en/cookie-policy" element={<CookiePolicyEN />} />
         <Route path="/en/legal-notice" element={<LegalNoticeEN />} />

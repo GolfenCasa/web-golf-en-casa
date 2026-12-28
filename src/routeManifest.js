@@ -12,6 +12,7 @@ export const prerenderRoutes = [
   "/politica-privacidad",
   "/politica-cookies",
   "/prime-day-amazon",
+  "/proyectores-benq",
   "/en/privacy-policy",
   "/en/cookie-policy",
   "/en/legal-notice",
@@ -32,6 +33,7 @@ export const prerenderRoutes = [
 export const indexableRoutes = [
   "/",
   "/instalacion-simuladores-golf",
+  "/proyectores-benq",
   "/care",
   "/signature",
   "/en/signature",

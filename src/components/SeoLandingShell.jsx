@@ -48,7 +48,7 @@ export function SeoHead({
   );
 }
 
-export function PublicHeader() {
+export function PublicHeader({ action }) {
   return (
     <header className="border-b border-white/10 bg-zinc-950/95 text-white backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6 lg:px-8">
@@ -68,12 +68,14 @@ export function PublicHeader() {
           <a href="/sobre-aqui-golf" className="whitespace-nowrap hover:text-white">Sobre nosotros</a>
           <a href="/care" className="whitespace-nowrap hover:text-white">CARE</a>
         </nav>
-        <a
-          href="/instalacion-simuladores-golf#formulario"
-          className="order-2 rounded-xl bg-emerald-400 px-4 py-3 text-sm font-bold text-zinc-950 transition hover:bg-emerald-300 lg:order-3"
-        >
-          Estudiar mi proyecto
-        </a>
+        {action ?? (
+          <a
+            href="/instalacion-simuladores-golf#formulario"
+            className="order-2 rounded-xl bg-emerald-400 px-4 py-3 text-sm font-bold text-zinc-950 transition hover:bg-emerald-300 lg:order-3"
+          >
+            Estudiar mi proyecto
+          </a>
+        )}
       </div>
     </header>
   );
@@ -105,6 +107,24 @@ export function Checklist({ items, dark = false }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+export function WhatsAppLink({ message, button, pagePath, children, ...props }) {
+  const options = { phone: WHATSAPP_NUMBER, message, button, pagePath };
+  return (
+    <a
+      {...props}
+      href={buildWhatsAppUrl(options)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(event) => {
+        const { attribution } = prepareWhatsAppLink(event, options);
+        trackContact("whatsapp_click", button, attribution);
+      }}
+    >
+      {children}
+    </a>
   );
 }
 
