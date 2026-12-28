@@ -23,7 +23,7 @@ function ProjectorCard({ projector }) {
   ];
 
   return (
-    <article id={slug} className="flex scroll-mt-6 flex-col rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
+    <article id={slug} className="flex scroll-mt-6 flex-col rounded-3xl border border-zinc-200 bg-white p-5 pl-8 shadow-sm sm:p-6">
       <img
         src={`${path}/${slug}.webp`}
         alt={`Proyector BenQ ${model}`}

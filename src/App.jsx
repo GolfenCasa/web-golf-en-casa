@@ -815,7 +815,7 @@ export default function GolfSimulatorLanding() {
 
         <section id="tienda" aria-label="Tienda" className="bg-zinc-950 px-4 pt-20 pb-8 sm:px-6 lg:px-8 lg:pt-12">
           <div className="mx-auto grid max-w-7xl gap-5">
-            <div className="grid items-center gap-6 overflow-hidden rounded-[2rem] bg-linear-to-br from-white via-emerald-50 to-emerald-100 p-6 text-zinc-950 sm:p-9 md:grid-cols-[1.15fr_1fr] lg:p-12">
+            <div className="grid items-center gap-6 overflow-hidden rounded-[2rem] bg-linear-to-br from-white via-emerald-50 to-emerald-100 p-6 pl-8 text-zinc-950 sm:p-9 md:grid-cols-[1.15fr_1fr] lg:p-12">
               <div>
                 <p className="pr-10 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-emerald-800 sm:pr-0 sm:text-xs sm:tracking-[0.2em]">
                   <span className="hidden sm:inline">Tienda · </span>Distribuidor autorizado
@@ -854,7 +854,7 @@ export default function GolfSimulatorLanding() {
               </div>
             </div>
 
-            <div id="tienda-amazon" className="grid scroll-mt-4 items-center gap-6 rounded-[2rem] border border-white/10 bg-linear-to-br from-zinc-900 via-zinc-950 to-emerald-950 p-6 text-white sm:p-9 lg:grid-cols-[1fr_auto] lg:gap-12 lg:px-12">
+            <div id="tienda-amazon" className="grid scroll-mt-4 items-center gap-6 rounded-[2rem] border border-white/10 bg-linear-to-br from-zinc-900 via-zinc-950 to-emerald-950 p-6 pl-8 text-white sm:p-9 lg:grid-cols-[1fr_auto] lg:gap-12 lg:px-12">
               <div className="pr-10 sm:pr-0">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Tienda de Amazon</p>
                 <h2 className="mt-3 text-2xl font-black tracking-tight text-balance sm:text-3xl">
