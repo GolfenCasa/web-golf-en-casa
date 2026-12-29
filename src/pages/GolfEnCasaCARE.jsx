@@ -30,6 +30,7 @@ import {
   prepareWhatsAppLink,
 } from "../lib/attribution";
 
+const PAGE_TITLE = "Mantenimiento de simuladores de golf | Aquí Golf CARE y CARE+";
 const WHATSAPP_PHONE = "34678107234";
 const WHATSAPP_MESSAGE =
   "Hola, quiero información sobre los planes Aquí Golf CARE y CARE+ para mi simulador.";
@@ -214,15 +215,13 @@ export default function GolfEnCasaCARE() {
   return (
     <main className="min-h-screen bg-zinc-950 text-white">
       <Helmet>
-        <title>
-          CARE y CARE+ | Mantenimiento de simuladores de golf
-        </title>
+        <title>{PAGE_TITLE}</title>
         <meta
           name="description"
           content="Planes CARE y CARE+ para soporte remoto, actualizaciones, licencias, mantenimiento preventivo, calibración y revisión anual de simuladores de golf."
         />
         <link rel="canonical" href="https://aquigolf.es/care" />
-        <meta property="og:title" content="CARE y CARE+ | Mantenimiento de simuladores de golf" />
+        <meta property="og:title" content={PAGE_TITLE} />
         <meta
           property="og:description"
           content="Soporte, mantenimiento preventivo, calibración y revisión de simuladores de golf en España."
@@ -360,11 +359,14 @@ export default function GolfEnCasaCARE() {
               Soporte técnico integral para simuladores de golf
             </p>
 
-            <h1 className="mt-5 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-              Disfruta de tu simulador. Nosotros nos ocupamos del resto.
+            <h1 className="mt-5 text-[clamp(1.875rem,8.5vw,2.25rem)] font-black leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              Mantenimiento y soporte para tu simulador de golf
             </h1>
 
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-zinc-300">
+            <p className="mt-5 text-xl font-semibold text-balance">
+              Disfruta de tu simulador. Nosotros nos ocupamos del resto.
+            </p>
+            <p className="mt-3 max-w-3xl text-lg leading-8 text-zinc-300">
               CARE y CARE+ reúnen en un único servicio el soporte técnico,
               las actualizaciones, la gestión de licencias y el mantenimiento
               necesario para que tu simulador siga funcionando al máximo nivel.

@@ -117,7 +117,7 @@ const projects = {
   },
   ubrique: {
     path: "/proyectos/simulador-golf-ubrique",
-    title: "Simulador de golf en Ubrique, Cádiz | Proyecto realizado",
+    title: "Simulador de golf en Ubrique, Cádiz | Aquí Golf",
     description: "Instalación de simulador de golf en Ubrique con ProTee VX, proyección BenQ 4K y GSPro: pantalla protegida, zona de golpeo y puesta en marcha en una sala de ocio.",
     h1: "Simulador de golf en Ubrique, Cádiz",
     location: "Ubrique, Cádiz",
@@ -150,7 +150,7 @@ const projects = {
   },
   ecija: {
     path: "/proyectos/simulador-golf-ecija",
-    title: "Simulador de golf en Écija, Sevilla | Proyecto realizado",
+    title: "Simulador de golf en Écija, Sevilla | Aquí Golf",
     description: "Proyecto residencial de simulador de golf en Écija: transformación de una estancia doméstica con pantalla, proyección, zona de golpeo y protección.",
     h1: "Simulador de golf residencial en Écija, Sevilla",
     location: "Écija, Sevilla",
@@ -179,7 +179,7 @@ const projects = {
   },
   jerez: {
     path: "/proyectos/simulador-golf-jerez",
-    title: "Simulador de golf en Jerez, Cádiz | Proyecto realizado",
+    title: "Simulador de golf en Jerez, Cádiz | Aquí Golf",
     description: "Instalación llave en mano de un simulador de golf en una vivienda de Jerez: diseño, componentes, pantalla, proyección, configuración y puesta en marcha.",
     h1: "Instalación de simulador de golf en Jerez, Cádiz",
     location: "Jerez, Cádiz",

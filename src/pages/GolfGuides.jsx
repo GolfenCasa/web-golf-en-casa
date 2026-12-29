@@ -88,7 +88,7 @@ export function GolfGuidePage() {
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
       <SeoHead
-        title={`${guide.title} | Aquí Golf`}
+        title={`${guide.seoTitle ?? guide.title} | Aquí Golf`}
         description={guide.description}
         path={path}
         faqs={guide.faqs}

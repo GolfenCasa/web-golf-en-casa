@@ -96,7 +96,7 @@ export default function BenqProjectors() {
             </div>
             <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-4 sm:gap-x-6">
               <h1 className="text-[clamp(1.5rem,7vw,2.25rem)] font-black leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                Proyectores <span className="text-emerald-400">BenQ</span> para golf
+                Proyectores <span className="text-emerald-400">BenQ</span> para simuladores de golf
               </h1>
               <img
                 src="/logos/benq-golf-distribuidor-autorizado.webp"

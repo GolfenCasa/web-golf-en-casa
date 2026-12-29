@@ -325,6 +325,10 @@ function inspectHtml(route, html, rule) {
   validateJsonLd(route, html, { required: rule.indexable });
 
   if (rule.indexable) {
+    assert(
+      (titles[0]?.match(/\bAquí Golf\b/gi) ?? []).length === 1,
+      `${route}: el título incluye la marca Aquí Golf una sola vez`,
+    );
     assert(!robotsTokens.includes("noindex"), `${route}: no contiene noindex`);
     assert(ogTitle.length === 1 && Boolean(ogTitle[0]), `${route}: un og:title en head`);
     assert(

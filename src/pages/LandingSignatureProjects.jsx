@@ -39,6 +39,7 @@ import {
   toLeadAttribution,
 } from "../lib/attribution";
 
+const PAGE_TITLE = "Simuladores de golf de lujo | Aquí Golf Signature Projects";
 const WHATSAPP_PHONE = "34678107234";
 const CALENDLY_URL = "https://calendly.com/simuladores-aquigolf/30min";
 const EMAIL = "info@aquigolf.es";
@@ -471,7 +472,7 @@ export default function LandingSignatureProjects() {
   return (
     <main className="signature-sans min-h-screen bg-[#0B0B0B] text-[#F5F3EF]">
       <Helmet>
-        <title>Simuladores de Golf de Lujo a Medida | Signature Projects</title>
+        <title>{PAGE_TITLE}</title>
         <meta
           name="description"
           content="Aquí Golf | Signature Projects. Diseño e instalación de simuladores de golf de lujo a medida para residencias, villas, estudios de arquitectura y proyectos de lujo."
@@ -480,7 +481,7 @@ export default function LandingSignatureProjects() {
         <link rel="alternate" hrefLang="es" href="https://aquigolf.es/signature" />
         <link rel="alternate" hrefLang="en" href="https://aquigolf.es/en/signature" />
         <link rel="alternate" hrefLang="x-default" href="https://aquigolf.es/signature" />
-        <meta property="og:title" content="Aquí Golf | Signature Projects" />
+        <meta property="og:title" content={PAGE_TITLE} />
         <meta
           property="og:description"
           content="Diseño e integración de simuladores de golf a medida. Simuladores de golf privados concebidos alrededor de la arquitectura, la experiencia y el espacio."

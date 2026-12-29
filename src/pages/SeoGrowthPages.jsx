@@ -133,7 +133,7 @@ const pageConfigs = {
   },
   garden: {
     path: "/simulador-golf-jardin",
-    title: "Simulador de golf en el jardín | Golf Studio a medida",
+    title: "Simulador de golf en el jardín | Golf Studio de Aquí Golf",
     description: "Estudia un Golf Studio independiente para instalar un simulador de golf en tu jardín: espacio, aislamiento, climatización, electricidad y normativa.",
     eyebrow: "Golf Studio",
     h1: "Un simulador de golf en el jardín, diseñado alrededor del juego",

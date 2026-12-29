@@ -84,6 +84,7 @@ export const golfGuides = [
     slug: "garmin-r10-guia-review",
     category: "Monitores y comparativas",
     title: "Garmin R10 para casa: guía técnica y vídeo de Aquí Golf",
+    seoTitle: "Garmin R10 para casa, guía técnica y vídeo",
     description: "Requisitos de espacio, preparación y conexión del Garmin Approach R10 para indoor, con enlace al vídeo de Aquí Golf y documentación oficial.",
     answer: "Garmin R10 puede formar parte de un simulador doméstico si tienes el fondo necesario y preparas correctamente la zona de golpeo. El manual indica 1,8–2,4 m detrás de la bola y al menos 2,4 m de bola a red en interior; a ese recorrido hay que añadir protección y espacio libre detrás de la pantalla.",
     sections: [

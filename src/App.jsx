@@ -38,6 +38,7 @@ import {
 
 
 
+const homeTitle = 'Instalación y consultoría de simuladores de golf | Aquí Golf';
 const calendlyUrl = 'https://calendly.com/simuladores-aquigolf/30min';
 const youtubeCourseUrl = 'https://youtube.com/playlist?list=PLfYDa4ADpRpYQ8iuZZrYMbw1-5TRONady';
 const email = 'info@aquigolf.es';
@@ -434,12 +435,12 @@ export default function GolfSimulatorLanding() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-zinc-950 text-white">
 <Helmet>
-      <title>Aquí Golf | Simuladores de golf y consultoría</title>
+      <title>{homeTitle}</title>
       <meta
         name="description"
         content="Diseño, consultoría e instalación de simuladores de golf para casa, academias y negocios indoor. Te ayudamos a elegir monitor, pantalla, proyector, software y componentes."
       />
-      <meta property="og:title" content="Aquí Golf | Simuladores de golf y consultoría" />
+      <meta property="og:title" content={homeTitle} />
       <meta
         property="og:description"
         content="Diseño, consultoría e instalación de simuladores de golf a medida en España."
@@ -451,7 +452,7 @@ export default function GolfSimulatorLanding() {
       <script type="application/ld+json">
         {JSON.stringify(getPageSchema({
           path: "/",
-          title: "Aquí Golf | Simuladores de golf y consultoría",
+          title: homeTitle,
           description: "Diseño, consultoría e instalación de simuladores de golf a medida en España para viviendas, academias y negocios indoor.",
           serviceType: "Diseño, consultoría e instalación de simuladores de golf",
         }))}
