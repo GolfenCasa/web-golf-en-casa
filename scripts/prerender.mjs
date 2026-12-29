@@ -29,6 +29,10 @@ await writeRoute("/__not-found__", path.join(distDirectory, "404.html"));
 
 async function writeRoute(route, outputPath) {
   const document = await renderDocument(route, { staticHeadHtml });
+  // React can finish rendering but still emit a fallback and a hidden segment.
+  if (/<!--\$[?!]-->|<div hidden id="S:/.test(document)) {
+    throw new Error(`El contenido de ${route} necesita JavaScript para mostrarse.`);
+  }
 
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, document, "utf8");

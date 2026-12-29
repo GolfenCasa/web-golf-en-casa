@@ -1,5 +1,6 @@
 import { updateLeadForm, isGardenBudgetValid, GARDEN_BUDGET_NOTICE } from "../shared/garden-budget.js";
 import LeadBudgetOptions from "./components/LeadBudgetOptions.jsx";
+import HydratedForm from "./components/HydratedForm.jsx";
 import SpaceMeasurements from "./components/SpaceMeasurements.jsx";
 import { EMPTY_SPACE_MEASUREMENTS, getSpaceMeasurementsError } from "../shared/space-measurements.js";
 import GardenBudgetNotice from "./components/GardenBudgetNotice.jsx";
@@ -11,7 +12,6 @@ import { projectCardImageSizes } from "./data/ubriqueProjectPhotos.js";
 import { captureFormMeasurementConsent } from "./lib/form-measurement-consent.js";
 import { enhancedConversionData } from "./lib/consent.js";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Ruler, Monitor, Wrench, Video, Home, Building2, Warehouse, Phone, Mail, MapPin, Star, ShieldCheck, ClipboardCheck, Play, PlayCircle } from 'lucide-react';
 import {
   FaYoutube,
@@ -709,7 +709,7 @@ export default function GolfSimulatorLanding() {
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.28),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.18),transparent_30%)]" />
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 md:items-center md:py-20 lg:px-8 lg:py-28">
-            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative z-10">
+            <div className="home-hero-intro relative z-10">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-sm text-emerald-200">
                 <Star className="h-4 w-4" /> Diseño, instalación y consultoría para simuladores de golf
               </div>
@@ -730,8 +730,7 @@ export default function GolfSimulatorLanding() {
                   </div>
                 ))}
               </div>
-
-              </motion.div>
+            </div>
 
              <div className="mt-8 flex flex-col items-center gap-5 sm:items-start">
 
@@ -1142,10 +1141,10 @@ export default function GolfSimulatorLanding() {
                 <p className="flex items-center gap-3"><MapPin className="h-5 w-5 text-emerald-600" /> Servicio en España y online para otros países</p>
               </div>
             </div>
-           <form
-  className="rounded-[2rem] border border-zinc-200 bg-zinc-50 p-6 shadow-xl"
-  onSubmit={handleSubmit}
->
+            <HydratedForm
+              className="rounded-[2rem] border border-zinc-200 bg-zinc-50 p-6 shadow-xl"
+              onSubmit={handleSubmit}
+            >
               <div className="grid gap-4 md:grid-cols-2">
                 <input name="name" value={form.name} onChange={handleChange} placeholder="Nombre" autoComplete="name" required className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 outline-none focus:border-emerald-500" />
                 <input id="email" type="email" name="email" value={form.email} onChange={handleChange} placeholder="Email" autoComplete="email" aria-label="Correo electrónico" required className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 outline-none focus:border-emerald-500" />
@@ -1248,7 +1247,7 @@ export default function GolfSimulatorLanding() {
   </p>
 )}
 
-            </form>
+            </HydratedForm>
           </div>
         </section>
       </main>

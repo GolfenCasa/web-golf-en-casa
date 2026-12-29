@@ -10,6 +10,7 @@ import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
 import { madridProjectPreview } from "../data/madridProjectPreview.js";
 import { featuredProjects, projectCities } from "../data/projectPreviews.js";
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
+import HydratedForm from "../components/HydratedForm.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
 import { AB_VARIANTS, scheduleAbExposure } from "../lib/ab-experiment.js";
 import { enhancedConversionData } from "../lib/consent.js";
@@ -1068,7 +1069,7 @@ function LeadForm({
   }
 
   return (
-    <form
+    <HydratedForm
       onSubmit={handleSubmit}
       aria-labelledby="study-step"
       className="rounded-[1.5rem] border border-white/10 bg-zinc-900/95 p-5 shadow-2xl shadow-black/40 sm:rounded-[2rem] sm:p-7"
@@ -1256,7 +1257,7 @@ function LeadForm({
         <Clock3 className="h-4 w-4 text-emerald-300" />
         Respuesta personalizada · Sin compromiso · Tú eliges el permiso de medición
       </div>
-    </form>
+    </HydratedForm>
   );
 }
 

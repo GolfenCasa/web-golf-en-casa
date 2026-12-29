@@ -9,6 +9,7 @@ import { ubriqueProjectPhotos, landingProjectImageSizes } from "../data/ubriqueP
 import { villafrancaProjectPhotos } from "../data/villafrancaProjectPhotos.js";
 import { featuredProjects, projectCities, projectPreviews } from "../data/projectPreviews.js";
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
+import HydratedForm from "../components/HydratedForm.jsx";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
 import { clearOpenAIAdsClickReference, getOpenAIAdsMeasurement, leaveOpenAIAdsForm, setOpenAIAdsFormConsent } from "../lib/openai-ads-click-reference.js";
 import { AB_VARIANTS, scheduleAbExposure } from "../lib/ab-experiment.js";
@@ -1338,7 +1339,7 @@ Experiencias de clientes que necesitaban resolver dudas de espacio, tecnología 
               <p className="mt-5 max-w-xl text-base leading-7 text-zinc-300">Te contactaremos para revisar tu espacio y orientarte sobre el presupuesto y los siguientes pasos.</p>
             </div>
           ) : (
-            <form
+            <HydratedForm
               onSubmit={handleSubmit}
               aria-labelledby="study-step"
               className="min-w-0 rounded-[2rem] border border-white/10 bg-white/[0.04] p-4 shadow-2xl sm:p-6 lg:col-start-2 lg:row-start-1 lg:row-span-2"
@@ -1461,7 +1462,7 @@ Experiencias de clientes que necesitaban resolver dudas de espacio, tecnología 
               {submitState === "error" && (
                 <p role="alert" className="mt-4 rounded-2xl border border-red-400/20 bg-red-400/10 p-4 text-sm leading-6 text-red-200">{submitError}</p>
               )}
-            </form>
+            </HydratedForm>
           )}
 
           <div>

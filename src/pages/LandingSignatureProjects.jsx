@@ -1,4 +1,5 @@
 import MeasurementConsent from "../components/MeasurementConsent.jsx";
+import HydratedForm from "../components/HydratedForm.jsx";
 import SpaceMeasurements from "../components/SpaceMeasurements.jsx";
 import { EMPTY_SPACE_MEASUREMENTS, getSpaceMeasurementsError } from "../../shared/space-measurements.js";
 import { captureFormMeasurementConsent } from "../lib/form-measurement-consent.js";
@@ -1206,7 +1207,7 @@ export default function LandingSignatureProjects() {
               </p>
             </div>
           ) : (
-          <form onSubmit={handleSubmit} className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+          <HydratedForm onSubmit={handleSubmit} className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
             <input
               type="text"
               name="companyWebsite"
@@ -1351,7 +1352,7 @@ export default function LandingSignatureProjects() {
                 Todas las consultas se revisan personalmente y se tratan con total discreción.
               </p>
             </div>
-          </form>
+          </HydratedForm>
           )}
         </div>
       </section>

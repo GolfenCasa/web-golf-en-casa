@@ -5,6 +5,8 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { indexableRoutes, prerenderRoutes } from "../src/routeManifest.js";
+import { projectRoutes } from "../src/data/projectPreviews.js";
+import { projectorGroups } from "../src/data/benqProjectors.js";
 
 const SITE_ORIGIN = "https://aquigolf.es";
 
@@ -206,13 +208,47 @@ async function locateRouteFile(route, { required = true } = {}) {
   return matches[0] ?? null;
 }
 
+function inspectStaticContent(route, body) {
+  const root = body.match(/^\s*<div id="root">([\s\S]*)<\/div>\s*$/)?.[1] ?? "";
+  assert(Boolean(root), `${route}: #root envuelve todo el contenido del body`);
+  assert(!/<!--\$[?!]-->|<div hidden id="S:|\$RC\(/.test(body),
+    `${route}: no hay contenido de Suspense pendiente ni oculto`);
+  if (route !== "/admin/enlaces") {
+    assert(/<main\b/i.test(root), `${route}: contenido principal dentro de #root`);
+  }
+  for (const form of tags(root, "form")) {
+    const attributes = parseAttributes(form);
+    assert(attributes.has("inert") && attributes.get("method") === "post",
+      `${route}: el formulario espera a que se active el envío con JavaScript`);
+  }
+  if (route === "/proyectos") {
+    const cards = root.match(/<article\b[^>]*>[\s\S]*?<\/article>/gi) ?? [];
+    const projectCards = cards.filter((card) => card.includes('href="/proyectos/'));
+    assert(projectCards.length === projectRoutes.length && projectRoutes.every((path, i) =>
+      projectCards[i].includes(`href="${path}"`) && elementValues(projectCards[i], "h2")[0]),
+      "Proyectos: todas las tarjetas con título y enlace en el orden del catálogo");
+  } else if (route === "/") {
+    const shop = root.match(/<section\b[^>]*id="tienda"[^>]*>[\s\S]*?<\/section>/i)?.[0] ?? "";
+    assert(shop.includes('href="/proyectores-benq"'), "Inicio: Tienda enlaza el catálogo BenQ");
+  } else if (route === "/proyectores-benq") {
+    const models = projectorGroups.flatMap((group) => group.models);
+    const headings = elementValues(root, "h3");
+    assert(models.every(({ model }) => headings.some((title) => title.includes(model))),
+      "BenQ: todos los proyectores tienen título en el HTML");
+  } else if (route === "/instalacion-simuladores-golf") {
+    assert(visibleText(root).includes(`${projectRoutes.length} instalaciones`),
+      "Instalación: recuento de proyectos presente y actualizado");
+  }
+  return elementValues(root, "h1");
+}
+
 function inspectHtml(route, html, rule) {
   const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
   const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? "";
   const titles = elementValues(head, "title");
   const descriptions = metaValues(head, "description");
   const canonicals = canonicalValues(head);
-  const h1s = elementValues(body, "h1");
+  const h1s = inspectStaticContent(route, body);
   const robots = metaValues(head, "robots");
   const ogTitle = metaPropertyValues(head, "og:title");
   const ogDescription = metaPropertyValues(head, "og:description");
@@ -254,14 +290,6 @@ function inspectHtml(route, html, rule) {
   assert(
     actualCanonical === normalizeUrl(expectedCanonical),
     `${route}: canonical ${expectedCanonical}`,
-  );
-  assert(
-    /<div\b[^>]*\bid\s*=\s*["']root["'][^>]*>/i.test(html),
-    `${route}: conserva #root para hidratación`,
-  );
-  assert(
-    !/<div\b[^>]*\bid\s*=\s*["']root["'][^>]*>\s*<\/div>/i.test(html),
-    `${route}: #root contiene HTML prerenderizado`,
   );
   assert(!/<title\b/i.test(body), `${route}: title está fuera del body`);
   assert(
@@ -451,7 +479,7 @@ async function validate404() {
   const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
   const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? "";
   const titles = elementValues(head, "title");
-  const h1s = elementValues(body, "h1");
+  const h1s = inspectStaticContent("404.html", body);
   const robots = metaValues(head, "robots")
     .flatMap((value) => value.toLowerCase().split(/[,\s]+/))
     .filter(Boolean);

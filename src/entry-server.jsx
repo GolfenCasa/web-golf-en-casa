@@ -1,5 +1,5 @@
 import React from "react";
-import { renderToReadableStream } from "react-dom/server";
+import { prerender } from "react-dom/static";
 import { HelmetProvider } from "react-helmet-async";
 import { StaticRouter } from "react-router";
 import AppRouter from "./AppRouter.jsx";
@@ -8,7 +8,7 @@ export async function renderDocument(url, { staticHeadHtml = "" } = {}) {
   const helmetContext = {};
   const renderErrors = [];
   const language = url.startsWith("/en/") ? "en" : "es";
-  const stream = await renderToReadableStream(
+  const { prelude, postponed } = await prerender(
     <html lang={language}>
       <head dangerouslySetInnerHTML={{ __html: staticHeadHtml }} />
       <body>
@@ -24,17 +24,21 @@ export async function renderDocument(url, { staticHeadHtml = "" } = {}) {
       </body>
     </html>,
     {
+      // These are complete HTML files. Even resolved Suspense boundaries can
+      // otherwise be split into hidden chunks that need a script to reveal them.
+      progressiveChunkSize: Number.MAX_SAFE_INTEGER,
       onError(error) {
         renderErrors.push(error);
       },
     },
   );
 
-  await stream.allReady;
-
   if (renderErrors.length > 0) {
     throw renderErrors[0];
   }
+  if (postponed) {
+    throw new Error(`El prerender de ${url} ha dejado contenido pendiente.`);
+  }
 
-  return await new Response(stream).text();
+  return new Response(prelude).text();
 }
